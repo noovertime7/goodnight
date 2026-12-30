@@ -8,30 +8,47 @@
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>goodnight 软件工厂 · 交互原型</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='%23b5b4ff'%3E%3Cpath d='M15 2a14 14 0 1 0 15 16Q26.5 22 21 21A11 11 0 0 1 15 2ZM24 1q.9 6.6 7 7.5-6.1.9-7 7.5-.9-6.6-7-7.5Q23.1 7.6 24 1Z'/%3E%3C/svg%3E"
+    />
     <style>
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       :root {
         color-scheme: dark;
-        --ink: #f1f1ef;
-        --muted: #a4a4a7;
-        --line: #363638;
-        --accent: #94dcbb;
-        --gold: #edb27b;
-        --orange: #ff8738;
-        --rail: #202022;
-        --panel: #181819;
+        --bg: #111215;
+        --panel: #191a1e;
+        --hover: #23252b;
+        --line: #303137;
+        --ink: #f1f1f4;
+        --muted: #a2a4ae;
+        --dim: #91949f;
+        --violet: #b5b4ff;
+        --mint: #86d5b5;
+        --gold: #f1bd7f;
+        --bad: #f89991;
+        --gutter: clamp(22px, 3.1vw, 60px);
       }
       body {
         margin: 0;
-        background: #0e0f0f;
+        background: var(--bg);
         color: var(--ink);
         font:
-          14px/1.48 'Segoe UI',
-          'Microsoft YaHei UI',
+          14px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI Variable Text',
+          'Segoe UI',
           'PingFang SC',
+          'Microsoft YaHei',
+          'Microsoft YaHei UI',
           sans-serif;
+        font-variant-numeric: tabular-nums;
+        text-rendering: geometricPrecision;
         -webkit-font-smoothing: antialiased;
       }
       button,
@@ -41,35 +58,37 @@
         font: inherit;
         color: inherit;
       }
-      button {
-        border: 0;
-        background: none;
-        padding: 0;
-        cursor: pointer;
+      button,
+      .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
-        white-space: nowrap;
+        border: 0;
         border-radius: 7px;
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        white-space: nowrap;
         transition:
-          background 0.14s,
-          border-color 0.14s,
-          box-shadow 0.14s;
+          background 0.12s,
+          border-color 0.12s,
+          color 0.12s;
       }
-      button:hover {
-        background: #ffffff10;
+      button:hover,
+      .btn:hover {
+        background: var(--hover);
+      }
+      button:active {
+        background: #32343c;
       }
       button:disabled {
+        opacity: 0.55;
         cursor: default;
-        opacity: 0.44;
       }
-      button:focus-visible,
-      input:focus-visible,
-      textarea:focus-visible,
-      select:focus-visible {
-        outline: 2px solid #93caff;
-        outline-offset: 2px;
+      :focus-visible {
+        outline: 2px solid var(--violet);
+        outline-offset: -2px;
       }
       svg {
         flex: none;
@@ -81,729 +100,493 @@
       p {
         margin: 0;
       }
+      h1,
+      h2,
+      h3,
+      b,
+      strong {
+        font-weight: 600;
+      }
       h1 {
-        font-size: clamp(19px, 1.74vw, 28px);
-        line-height: 1.15;
-        letter-spacing: 0.1px;
+        font-size: 15px;
       }
       h2 {
-        font-size: 20px;
-        line-height: 1.45;
+        font-size: 18px;
+        line-height: 1.5;
       }
       h3 {
         font-size: 14px;
       }
       small,
-      .small {
-        font-size: 12px;
-        color: var(--muted);
-      }
       .muted {
         color: var(--muted);
       }
-      .mint {
-        color: var(--accent);
+      small {
+        font-size: 12px;
       }
-      .gold {
+      .mint,
+      .ok,
+      .full {
+        color: var(--mint);
+      }
+      .gold,
+      .hold {
         color: var(--gold);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .purple,
+      .link {
+        color: var(--violet);
       }
       .grow {
         flex: 1;
       }
-      .row {
+      .row,
+      .tag,
+      .checks,
+      .icon {
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
         min-width: 0;
       }
       .wrap {
         flex-wrap: wrap;
+        gap: 8px 18px;
       }
-      .between {
-        justify-content: space-between;
-      }
-      .mono {
-        font-family: Consolas, monospace;
+      .tag,
+      .checks {
         font-size: 13px;
+        gap: 5px;
+      }
+      .mono,
+      kbd {
+        font:
+          13px/1.5 'SFMono-Regular',
+          Consolas,
+          monospace;
       }
       .text {
-        overflow-wrap: anywhere;
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
       }
       .ell {
-        white-space: nowrap;
+        display: block;
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
         min-width: 0;
+      }
+      .icon {
+        width: 32px;
+        height: 32px;
+        color: var(--muted);
+        flex: none;
+        justify-content: center;
+      }
+      .icon:hover {
+        color: var(--ink);
+      }
+      .btn {
+        min-height: 34px;
+        border: 1px solid #3b3d45;
+        background: var(--panel);
+        color: #e1e1e8;
+        padding: 5px 12px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .btn:hover {
+        background: #2a2c34;
+        border-color: #51545f;
+      }
+      .primary {
+        background: var(--violet);
+        color: #1a1830;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      .primary:hover {
+        background: #cccbff;
+        border-color: transparent;
+      }
+      .amber {
+        color: var(--gold);
+      }
+      .link {
+        font-size: 13px;
+        padding: 5px;
+        border-radius: 5px;
+        white-space: normal;
       }
       .shell {
         height: 100dvh;
         display: grid;
-        grid-template-rows: 68px minmax(0, 1fr) 30px;
-        grid-template-columns: 52px minmax(0, 1fr);
-        padding-right: 12px;
+        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-rows: 60px minmax(0, 1fr);
       }
-      header {
-        grid-column: 1/-1;
-        padding: 0 12px 0 21px;
-        gap: 14px !important;
-      }
-      .lights {
-        display: inline-flex;
-        gap: 7px;
-      }
-      .lights i {
-        height: 12px;
-        width: 12px;
-        background: #fe605a;
-        border-radius: 50%;
-      }
-      .lights i:nth-child(2) {
-        background: #ffba34;
-      }
-      .lights i:nth-child(3) {
-        background: #2ac843;
-      }
-      header small {
-        font:
-          13px 'Segoe UI',
-          sans-serif;
-        display: block;
-        margin-top: 2px;
-      }
-      .search {
-        width: clamp(215px, 21vw, 320px);
-        color: #999;
-        background: #1d1e1e;
-        border: 1px solid #262627;
-        border-radius: 8px;
-        padding: 6px 10px;
-        gap: 7px;
-      }
-      .search input {
-        font-size: 13px;
-        min-width: 0;
-        flex: 1;
-        outline: none;
-        background: transparent;
-        padding: 0;
-        border: 0;
-      }
-      .search:focus-within {
-        border-color: #797980;
-      }
-      kbd {
-        font:
-          12px 'Segoe UI',
-          sans-serif;
-        color: #929297;
-      }
-      .github {
-        font-size: 15px;
-        font-weight: 600;
-        gap: 7px;
-        margin-left: 13px;
-        padding: 5px;
-      }
-      .github span {
-        color: var(--muted);
-        font-size: 12px;
-        font-weight: 400;
-      }
-      aside {
+      #rail {
+        grid-row: 1/-1;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        padding: 9px 0;
-        gap: 5px;
+        padding: 0 12px 12px;
+        background: #17181c;
+        border-right: 1px solid #2b2d33;
+        min-height: 0;
+        min-width: 0;
       }
-      .icon {
-        height: 34px;
-        width: 34px;
-        color: #a0a1a4;
+      .brand {
+        height: 60px;
+        gap: 9px;
+        padding-left: 10px;
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        font-weight: 650;
         flex: none;
       }
-      .icon.active,
-      .icon:hover {
-        background: #2d2d30;
+      .brand svg,
+      .hub svg,
+      .tile:hover .factory-icon {
+        color: var(--violet);
+      }
+      #rail nav,
+      .bottom {
+        display: grid;
+        gap: 3px;
+      }
+      .nav-btn,
+      .nav-head {
+        gap: 11px;
+        justify-content: flex-start;
+        padding: 0 12px;
+        height: 38px;
+        color: #cbccd5;
+        min-width: 0;
+        text-align: left;
+        width: 100%;
+      }
+      .nav-btn svg,
+      .nav-head {
+        color: var(--muted);
+      }
+      .nav-btn:hover,
+      .nav-btn:hover svg {
         color: white;
       }
-      #content {
-        background: var(--panel);
-        border-radius: 14px;
-        border: 1px solid #2b2b2d;
-        overflow: auto;
-        scrollbar-width: thin;
+      .nav-btn.active {
+        background: #2b2c34;
+        color: #fff;
+        font-weight: 550;
       }
-      footer {
-        grid-column: 2;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 0 12px;
-        color: #8e8e91;
+      .nav-btn.active svg {
+        color: var(--violet);
+      }
+      .nav-btn .num {
+        margin-left: auto;
         font-size: 12px;
-      }
-      .btn {
-        border: 1px solid var(--line);
-        color: #eaeaea;
-        background: #28282a;
-        font-size: 13px;
-        font-weight: 500;
-        min-height: 32px;
-        padding: 5px 11px;
-      }
-      .btn:hover {
-        background: #38383a;
-        border-color: #505052;
-      }
-      .primary {
-        background: #f4f4f2;
-        color: #171718;
-        border-color: #fff;
-        font-weight: 650;
-      }
-      .primary:hover {
-        background: #d4d4d3;
-        border-color: #ccc;
-      }
-      .amber {
-        border-color: #674c32;
-        color: var(--gold);
-        background: #2d2117;
-      }
-      .amber:hover {
-        background: #49321e;
-      }
-      .green {
-        color: var(--accent);
-        border-color: #36574c;
-        background: #1a3027;
-      }
-      .link {
-        color: #addbc8;
-        padding: 4px;
-        font-size: 13px;
-      }
-      .chip,
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 7px;
-        font-size: 12px;
-        line-height: 18px;
-        border-radius: 6px;
-        background: #ffffff0d;
-        color: #ceced1;
-        white-space: nowrap;
-      }
-      .ok {
-        color: var(--accent);
-        background: #224335;
-      }
-      .hold,
-      .bad {
-        color: var(--gold);
-        background: #473222;
-      }
-      .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--dot);
-        display: inline-block;
-      }
-      .bar {
-        height: 51px;
-        padding: 0 16px;
-        gap: 11px;
-        flex-shrink: 0;
-      }
-      .bar h2 {
-        font-size: 17px;
-      }
-      .bar b {
-        font-weight: 600;
-      }
-      .bar .btn {
-        min-height: 29px;
-      }
-      .map {
-        --gap: clamp(10px, 1.23vw, 22px);
-        min-width: 1030px;
-        min-height: 100%;
-        background-image: radial-gradient(#ffffff0b 0.85px, transparent 1px);
-        background-size: 20px 20px;
-        display: flex;
-        flex-direction: column;
-        padding: 0 19px 12px;
-      }
-      .map .bar {
-        padding: 0;
-      }
-      .summary {
-        display: grid;
-        grid-template-columns: 1fr minmax(238px, 23%) 1fr;
-        align-items: center;
-        gap: 1.8vw;
-        min-height: 115px;
-        flex: 0.95;
-      }
-      .stats {
-        gap: clamp(15px, 3vw, 65px);
-      }
-      .stats strong {
-        display: block;
-        font-size: clamp(25px, 2.55vw, 45px);
-        line-height: 1.3;
-        letter-spacing: -0.8px;
-        font-weight: 650;
-      }
-      .stats div:first-child strong {
-        color: var(--orange);
-      }
-      .stats small {
-        font-size: 13px;
-        white-space: nowrap;
-      }
-      .tile {
-        background: linear-gradient(155deg, #29292b, #232325);
-        border: 1px solid #343436;
-        box-shadow:
-          0 4px 10px #0003,
-          0 1px 2px #0003;
-        border-radius: 12px;
-        display: flex;
-        align-items: stretch;
-        flex-direction: column;
-        text-align: left;
-        padding: clamp(10px, 1vw, 18px);
-        gap: 9px;
-        white-space: normal;
-        min-width: 0;
-      }
-      .tile:hover {
-        background: #303032;
-        border-color: #565659;
-        box-shadow: 0 6px 20px #0004;
-      }
-      .tile b {
-        font-size: clamp(14px, 1.15vw, 18px);
-        font-weight: 600;
-      }
-      .owner {
-        padding: 11px 14px;
-        background: linear-gradient(#2d2d2f, #242426);
-        width: 100%;
-      }
-      .owner b {
-        font-size: 19px;
-      }
-      .owner .row {
-        gap: 13px;
-      }
-      .avatar {
-        border-radius: 50%;
-        border: 1.5px solid #ebf4f8;
-        flex: none;
-      }
-      .chart {
-        display: flex;
-        align-items: flex-end;
-        gap: 8px;
-        height: 115px;
-        padding-top: 10px;
-        min-width: 0;
-      }
-      .chart div {
-        flex: 1;
-        display: flex;
-        height: 100%;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 3px;
-        color: #a09d99;
-        font-size: 12px;
-      }
-      .chart i {
-        display: block;
-        min-height: 4px;
-        width: 100%;
-        border-radius: 5px;
-        background: #6a412a;
-      }
-      .chart div:last-child i {
-        background: #ff7c20;
-      }
-      .chart div:last-child {
-        color: #f6f4ef;
-      }
-      .wires {
-        position: relative;
-        height: 32px;
-        margin: 0 calc((100% - 4 * var(--gap)) * 0.1);
-      }
-      .wires:before {
-        content: '';
-        position: absolute;
-        inset: 14px 0 0;
-        border: 1px solid #464647;
-        border-bottom: 0;
-        border-radius: 8px 8px 0 0;
-      }
-      .wires i {
-        position: absolute;
-        bottom: 0;
-        width: 1px;
-        height: 17px;
-        background: #464647;
-      }
-      .wires i:nth-child(2) {
-        height: 100%;
-      }
-      .light {
-        position: absolute;
-        border-radius: 100%;
-        width: 6px;
-        height: 6px;
-        top: 12px;
-        background: currentColor;
-        box-shadow: 0 0 12px currentColor;
-      }
-      .grid {
-        display: grid;
-        gap: var(--gap);
-        grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
-      }
-      .leads {
-        flex: 1.03;
-      }
-      .factories {
-        flex: 1.52;
-      }
-      .resources {
-        flex: 0.79;
-      }
-      .leads > .tile,
-      .factories > .tile,
-      .resources > .tile {
-        justify-content: space-between;
-      }
-      .neck {
-        height: 22px;
-        flex: none;
-      }
-      .neck i {
-        margin: 0 auto;
-        width: 1px;
-        height: 100%;
-        background: #404042;
-      }
-      .square {
-        width: 39px;
-        height: 39px;
-        border-radius: 10px;
-        background: #ffffff0a;
-        display: inline-grid;
-        place-items: center;
-        flex: none;
-      }
-      .tile .sub {
-        display: block;
-        color: #aeadaf;
-        font-size: 13px;
-        line-height: 1.5;
-      }
-      .tile .info {
-        font-size: 13px;
-        color: #d9d9da;
-        gap: 7px;
-      }
-      .bottomline {
-        padding-top: 8px;
-        border-top: 1px solid #ffffff21;
-        font-size: 13px;
-        line-height: 1.6;
-      }
-      .bots {
-        display: flex;
-        gap: 5px;
-        flex-wrap: wrap;
-        min-height: 35px;
-        align-content: flex-start;
-      }
-      .bots span {
-        display: grid;
-        place-items: center;
-        width: 22px;
-        height: 22px;
-        background: #ffffff09;
-        border-radius: 6px;
-      }
-      .lit {
-        border-color: #588f78;
-        box-shadow:
-          0 0 16px #55c69424,
-          inset 0 0 7px #68fabe0e;
-      }
-      .lit:hover {
-        border-color: #8beabf;
-      }
-      .resource {
-        background: linear-gradient(125deg, #262018, #1e1c18);
-        border-color: #393127;
-      }
-      .resource .square {
-        color: #e8c7a4;
-        background: #47372b;
-      }
-      .resource .sub {
-        color: #c7ab8d;
-      }
-      .resource:hover {
-        border-color: #816345;
-        background: #30281f;
-      }
-      .footnote {
-        padding-top: 11px;
-        font-size: 12px;
-        color: #939395;
-      }
-      .night {
-        display: flex;
-        flex-direction: column;
-        min-height: 100%;
-        min-width: 1080px;
-      }
-      .night > .bar,
-      .listpage > .bar {
-        border-bottom: 1px solid #2c2c2f;
-      }
-      .work {
-        flex: 1;
-        display: grid;
-        grid-template-columns: clamp(198px, 17vw, 270px) minmax(0, 1fr);
-      }
-      .team {
-        border-right: 1px solid #303033;
-        padding: 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-      }
-      .team h3 {
         color: var(--muted);
+        font-weight: 400;
+      }
+      .nav-btn .num.attention {
+        color: var(--gold);
+      }
+      .nav-head {
+        margin-top: 20px;
+        font-size: 12px;
+        padding-right: 4px;
+      }
+      #plants {
+        overflow: auto;
+        flex: 1;
+        min-height: 74px;
+      }
+      #plants .nav-btn {
+        margin-bottom: 2px;
+      }
+      .bottom {
+        margin-top: 12px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      .bottom .nav-btn {
         font-size: 13px;
-        font-weight: 500;
-        margin-bottom: 6px;
       }
-      .team .member {
-        display: flex;
-        justify-content: flex-start;
-        width: 100%;
-        text-align: left;
-        padding: 5px 4px;
-        gap: 9px;
+      header {
+        grid-column: 2;
+        padding: 0 24px;
+        gap: 12px;
+        border-bottom: 1px solid #292b31;
       }
-      .member .square,
-      .bar .square {
-        width: 29px;
-        height: 29px;
+      header h1 {
+        min-width: 40px;
+      }
+      .search {
+        background: #1b1c20;
+        border: 1px solid #32343a;
+        color: var(--muted);
+        width: clamp(200px, 22vw, 330px);
+        height: 34px;
+        padding: 0 9px;
         border-radius: 7px;
       }
-      .member b,
-      .member small {
-        display: block;
-        line-height: 1.35;
-        font-size: 13px;
-      }
-      .member b {
-        font-weight: 600;
-      }
-      .rule {
-        font-size: 13px;
-        padding: 3px 0;
-        color: #e0e0e0;
-      }
-      .floor {
-        display: flex;
-        flex-direction: column;
-        padding: 12px 13px;
-        gap: 10px;
-      }
-      .board {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 9px;
-        min-height: 306px;
-        flex: 1;
-      }
-      .lane {
-        padding: 0 6px 8px;
-        background: #1e1e20;
-        border: 1px solid #2d2d30;
-        border-radius: 10px;
+      .search input {
         min-width: 0;
-      }
-      .lane-head {
-        padding: 0 5px;
-        gap: 7px;
-        height: 41px;
-        font-weight: 600;
+        flex: 1;
+        outline: 0;
+        background: none;
+        color: var(--ink);
+        border: 0;
+        padding: 0;
         font-size: 13px;
       }
-      .lane-head .count {
-        font-size: 13px;
-        font-weight: 400;
-        color: #949496;
-        margin-left: auto;
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--dim);
+        opacity: 1;
       }
-      .need {
-        background: linear-gradient(#302319, #241b14);
-        border-color: #755034;
-        color: var(--gold);
+      .search:focus-within,
+      .drop:focus-within {
+        border-color: var(--violet);
       }
-      .card {
-        width: 100%;
-        display: block;
-        border: 1px solid #37373a;
-        border-radius: 9px;
-        margin-bottom: 8px;
-        padding: 10px;
-        background: #29292c;
-        text-align: left;
-        white-space: normal;
-        box-shadow: 0 3px 6px #0002;
-        transition: transform 0.14s;
-      }
-      .card:hover {
-        background: #323235;
-        transform: translateY(-2px);
-        border-color: #606064;
-      }
-      .need .card {
-        background: #3a2a1e;
-        border-color: #835735;
-      }
-      .title {
-        font-size: 14px;
-        line-height: 1.5;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .by {
-        margin: 8px 0;
-        color: #d2d2d3;
+      kbd {
         font-size: 12px;
-        gap: 5px;
+        white-space: nowrap;
       }
-      .by .mono {
-        color: #aaabae;
-        margin-left: auto;
+      #content {
+        grid-column: 2;
+        overflow: auto;
+        min-width: 0;
+        scrollbar-gutter: stable both-edges;
       }
-      .meter {
-        margin-top: 7px;
-        background: #424246;
-        height: 3px;
-        border-radius: 6px;
-        overflow: hidden;
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: #43444c transparent;
       }
-      .meter div {
-        height: 100%;
-        background: #f2c64c;
-        border-radius: 6px;
-      }
-      .blank {
-        padding: 19px 0;
-        border: 1px dashed #36363a;
-        text-align: center;
-        border-radius: 9px;
-        font-size: 12px;
+      .local {
         color: var(--muted);
       }
-      .pcs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 11px;
+      #content > div {
+        margin: auto;
+        max-width: 1520px;
+        padding: 32px var(--gutter) 44px;
       }
-      .monitor {
-        display: block;
-        text-align: left;
-        width: 100%;
-        min-width: 0;
-        padding: 0 0 4px;
+      #content .night {
+        padding-inline: clamp(16px, 2vw, 40px);
       }
-      .wallpaper {
-        background:
-          linear-gradient(140deg, #0d153b99, #2a175a90),
-          radial-gradient(ellipse at 40% 190%, #141330 49%, #91639d 50%, #543c8c 68%, #1a2764 69%, #050824 84%);
-        padding: 11px;
-        border-radius: 10px;
-        overflow: hidden;
-      }
-      .screen {
-        height: clamp(135px, 18vh, 205px);
-        border-radius: 8px;
-        background: #111217;
-        border: 1px solid #ffffff17;
-        overflow: hidden;
-        font-size: 12px;
-        color: #dddddf;
-        padding: 8px 9px;
-        line-height: 1.65;
-      }
-      .screen .lights {
-        gap: 4px;
-      }
-      .screen .lights i {
-        width: 6px;
-        height: 6px;
-      }
-      .screen .row {
+      .bar {
         justify-content: space-between;
-        gap: 4px;
+        gap: 12px;
+        margin-bottom: 16px;
       }
-      .monitor > .row {
-        margin-top: 7px;
-        font-size: 12px;
-        gap: 6px;
+      .bar h2,
+      .bar h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
-      .faux {
-        background: #2c2d32;
-        border-radius: 8px;
-        color: #e6e6e7;
-        padding: 6px 9px;
-        white-space: normal;
-        font-size: 12px;
-        overflow-wrap: anywhere;
+      .count {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--muted);
       }
-      .reply {
-        margin: 6px 0 0 auto;
-        background: #375fba;
+      .map section + section {
+        margin-top: 36px;
+      }
+      .inbox,
+      .table {
+        border-block: 1px solid var(--line);
+      }
+      .inbox-item {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 106px minmax(0, 1fr) minmax(110px, 16%) 106px;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        padding: 14px 12px;
+        border-radius: 0;
+        line-height: 1.6;
+      }
+      .inbox-item + .inbox-item,
+      .tr + .tr {
+        border-top: 1px solid #292b31;
+      }
+      .inbox-item .reason {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 3px;
+      }
+      .inbox-item .mono {
+        flex: none;
+        color: var(--dim);
+        margin-left: 1px;
+      }
+      .inbox-item .label,
+      .inbox-item .open {
+        font-size: 13px;
+      }
+      .open {
+        justify-content: flex-end;
+        color: #d6d8e3;
+      }
+      .inbox-item:hover .open,
+      .tile:hover .out {
+        color: var(--violet);
+      }
+      .canvas {
+        position: relative;
+        border: 1px solid #2c2e35;
+        border-radius: 12px;
+        background:
+          radial-gradient(#292a31 0.8px, transparent 1px) 50% 50% / 17px 17px,
+          #141519;
+        padding: 30px 20px 28px;
+      }
+      .hub {
+        display: flex;
+        margin: auto;
+        background: #222329;
+        gap: 10px;
+        padding: 10px 18px;
+        border-radius: 9px;
+        border: 1px solid #434451;
         width: fit-content;
       }
-      .listpage {
-        min-width: 800px;
+      .hub span {
+        color: #c8c9d5;
+        font-size: 13px;
       }
+      .hub .divider {
+        height: 16px;
+        width: 1px;
+        background: #474853;
+        margin: 0 3px;
+      }
+      .factories {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0 12px;
+      }
+      .branch {
+        position: relative;
+        padding-top: 48px;
+        min-width: 0;
+      }
+      .branch:before,
+      .branch:after,
+      .factories:before {
+        position: absolute;
+        content: '';
+        background: #4b4d5a;
+      }
+      .branch:before {
+        width: calc(100% + 12px);
+        height: 1px;
+        top: 23px;
+        left: -6px;
+      }
+      .branch:nth-child(5n + 1):before {
+        width: calc(50% + 6px);
+        left: 50%;
+      }
+      .branch:nth-child(5n):before,
+      .branch:last-child:before {
+        width: calc(50% + 6px);
+      }
+      .branch:after {
+        width: 1px;
+        height: 25px;
+        top: 23px;
+        left: 50%;
+      }
+      .factories {
+        position: relative;
+      }
+      .factories:before {
+        height: 24px;
+        width: 1px;
+        left: 50%;
+        top: 0;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        background: #1d1e24;
+        border: 1px solid #383a43;
+        border-radius: 9px;
+        align-items: stretch;
+        text-align: left;
+        width: 100%;
+        height: 100%;
+        padding: 16px;
+        white-space: normal;
+        justify-content: flex-start;
+      }
+      .tile:hover,
+      .hub:hover {
+        background: #262730;
+        border-color: #777a97;
+      }
+      .factory-icon {
+        color: #c8c9d5;
+      }
+      .tile b {
+        font-size: 15px;
+      }
+      .tile .goal {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        min-height: 3.3em;
+        overflow-wrap: anywhere;
+      }
+      .tile-foot {
+        font-size: 13px;
+        color: #cecfd7;
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid #30323a;
+        gap: 14px;
+      }
+      .tile-foot .row {
+        gap: 6px;
+      }
+      .tile .out {
+        margin-left: auto;
+        color: var(--dim);
+      }
+      .tile.lit {
+        border-color: #69688b;
+      }
+      .tile.lit .factory-icon {
+        color: var(--violet);
+      }
+
       .filters {
-        padding: 15px;
+        margin-bottom: 18px;
         flex-wrap: wrap;
       }
       .drop {
+        display: inline-flex;
+        border: 1px solid #373942;
+        border-radius: 7px;
+        padding: 6px 10px;
         position: relative;
-        gap: 6px;
         font-size: 13px;
-        padding: 0 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        height: 34px;
-        color: #eee;
+        color: #d0d1da;
+        gap: 7px;
+      }
+      .drop:is(:hover, .chosen) {
+        background: var(--hover);
+        color: var(--ink);
       }
       .drop select {
         position: absolute;
@@ -812,73 +595,213 @@
         opacity: 0;
         cursor: pointer;
       }
-      .drop:focus-within {
-        outline: 2px solid #aba0f4;
-      }
-      .chosen {
-        background: #234135;
-        color: var(--accent);
-      }
       .empty {
-        padding: 80px 12px;
         display: flex;
         align-items: center;
+        justify-content: center;
         flex-direction: column;
-        gap: 12px;
+        gap: 15px;
+        min-height: 132px;
         color: var(--muted);
-      }
-      .table {
-        border-block: 1px solid var(--line);
+        text-align: center;
       }
       .tr {
         display: grid;
         width: 100%;
-        grid-template-columns: 90px minmax(175px, 1fr) 100px 100px 88px 75px;
-        gap: 14px;
-        align-items: center;
+        grid-template-columns: 88px minmax(0, 1fr) 90px 115px 100px 70px;
         text-align: left;
-        padding: 14px 18px;
-        border-bottom: 1px solid var(--line);
+        align-items: center;
+        gap: 12px;
+        padding: 15px 10px;
         border-radius: 0;
         font-size: 13px;
       }
-      .tr:last-child {
-        border: 0;
-      }
-      .th {
-        background: #212124;
-        color: var(--muted);
-        font-size: 12px;
-        padding-block: 11px;
-      }
       .tr .text {
-        font-weight: 550;
-        white-space: normal;
+        font-size: 14px;
+      }
+      .tr .mono,
+      .checks,
+      .th {
+        color: var(--muted);
       }
       .tr small {
         display: block;
-        font-weight: 400;
-        margin-top: 3px;
+        margin-top: 4px;
       }
-      .checks {
+      .tr .full {
+        color: var(--mint);
+      }
+      .th {
+        padding-block: 10px;
+      }
+      .night .bar {
+        margin-bottom: 24px;
+        align-items: flex-start;
+      }
+      .night .bar p {
+        margin-top: 6px;
+        font-size: 14px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(184px, 1fr));
+        gap: 12px;
+        overflow: auto;
+        padding-bottom: 8px;
+      }
+      .lane {
+        min-width: 0;
+        background: #17181c;
+        padding: 0 8px 14px;
+        min-height: clamp(290px, 44dvh, 610px);
+        border-radius: 10px;
+      }
+      .lane-head {
+        padding: 15px 5px;
+        font-weight: 550;
+      }
+      .lane-head .count {
+        margin-left: auto;
+        font-size: 13px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        white-space: normal;
+        background: #212228;
+        width: 100%;
+        border: 1px solid #34363e;
+        border-radius: 8px;
+        padding: 13px;
+        text-align: left;
+      }
+      .card + .card {
+        margin-top: 9px;
+      }
+      .card:hover {
+        background: #292b33;
+        border-color: #4c4e60;
+      }
+      .card .title {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        font-weight: 550;
+      }
+      .card small {
         font-size: 12px;
-        display: inline-flex;
+      }
+      .card .by {
+        font-size: 12px;
+        color: var(--muted);
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .card .mono {
+        margin-right: auto;
+      }
+      .card.blocked {
+        border-color: #6d4646;
+      }
+      .meter {
+        height: 3px;
+        border-radius: 1px;
+        background: #3b3d46;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--violet);
+      }
+      .blank {
+        display: flex;
         align-items: center;
-        gap: 5px;
+        justify-content: center;
+        min-height: 100px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .floor-title {
+        margin: 24px 0 14px;
+      }
+      .pcs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .monitor {
+        display: block;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        text-align: left;
+        min-width: 0;
+        padding: 14px 16px;
+        align-self: stretch;
+      }
+      .monitor:hover {
+        border-color: #555764;
+      }
+      .screen {
+        min-height: 114px;
+        color: #c3c5cf;
+        font-size: 13px;
+      }
+      .screen h3 {
+        color: var(--ink);
+        margin-bottom: 12px;
+      }
+      .screen .row + .row {
+        margin-top: 6px;
+      }
+      .screen .mono {
+        font-size: 12px;
         color: var(--muted);
       }
-      .full {
-        color: var(--accent);
+      .screen h3 .count {
+        margin-left: auto;
+      }
+      .monitor-item,
+      .member,
+      .resource {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 10px 8px;
+        gap: 12px;
+        white-space: normal;
+      }
+      .member > svg {
+        color: var(--muted);
+      }
+      .monitor-item .mono {
+        color: var(--muted);
+      }
+      .member b {
+        min-width: 76px;
+      }
+      .resource small {
+        margin-left: auto;
+      }
+      .rule {
+        font-size: 13px;
+        padding: 5px 0;
+        color: #ccced5;
       }
       dialog {
         padding: 0;
-        border: none;
+        background: #1b1c21;
+        border: 1px solid #373940;
         color: var(--ink);
         width: 530px;
         max-width: calc(100vw - 28px);
-        border-radius: 16px;
+        border-radius: 12px;
         box-shadow: 0 24px 80px #1b18352b;
         max-height: 92dvh;
+      }
+      dialog[aria-busy] .actions button {
+        opacity: 0.55;
+        cursor: wait;
       }
       dialog::backdrop {
         background: #000a;
@@ -940,7 +863,7 @@
       }
       .fields {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
       }
       .field {
@@ -960,7 +883,7 @@
         border-radius: 8px;
         min-width: 0;
         width: 100%;
-        background: #141416;
+        background: #141519;
         font-size: 14px;
       }
       textarea {
@@ -976,8 +899,8 @@
       .note {
         font-size: 12px;
         line-height: 1.7;
-        color: #a8dbc4;
-        background: #2b3130;
+        color: #c0c2ce;
+        background: #26272f;
         border-radius: 8px;
         padding: 11px 13px;
       }
@@ -986,9 +909,8 @@
         background: #412e20;
       }
       .meta {
-        border: 1px solid var(--line);
-        padding: 14px;
-        border-radius: 10px;
+        border-block: 1px solid var(--line);
+        padding: 12px 0;
         gap: 14px;
       }
       .meta small {
@@ -1015,9 +937,7 @@
         flex: none;
       }
       .record {
-        padding: 11px 13px;
-        border: 1px solid var(--line);
-        border-radius: 9px;
+        padding: 3px 0;
         margin-top: 8px;
       }
       .record small {
@@ -1039,7 +959,7 @@
         left: -4px;
         top: 7px;
         background: #b4abdf;
-        box-shadow: 0 0 0 3px white;
+        box-shadow: 0 0 0 3px #1b1c21;
         border-radius: 50%;
       }
       .log:last-child {
@@ -1074,408 +994,417 @@
         font-size: 13px;
       }
 
-      dialog {
-        background: #212123;
-        border: 1px solid #3a3a3b;
+      .inside h2 {
+        font-size: 20px;
+      }
+      #feedback:empty {
+        display: none;
       }
       .build {
-        width: 720px;
-        padding: 5px;
-      }
-      .build .dhead {
-        font-size: 17px;
-        border: 0;
-        padding-bottom: 0;
-      }
-      .build .actions {
-        border: 0;
-        padding-top: 0;
-      }
-      .command {
-        background: #121214;
-        border: 1px solid #3b3b3c;
-        border-radius: 10px;
-        padding: 8px 9px 8px 15px;
-      }
-      .command input {
-        background: none;
-        border: 0;
-        outline: none;
-        flex: 1;
-        min-width: 0;
-        font-size: 15px;
-      }
-      .command:focus-within {
-        border-color: #777;
-      }
-      .command b {
-        color: var(--gold);
-        font-weight: 500;
-      }
-      .command .btn {
-        padding: 4px 8px;
+        width: 590px;
       }
       .steps {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
+        border-top: 1px solid var(--line);
       }
       .step {
-        min-height: 122px;
-        padding: 13px;
-        background: #29292b;
-        border: 1px solid #3b3b3d;
-        border-radius: 11px;
-        animation: appear 0.25s;
-      }
-      .step .row {
-        margin-bottom: 10px;
+        display: grid;
+        grid-template-columns: 70px 1fr;
+        gap: 12px;
+        align-items: baseline;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
       }
       .step p {
-        font-size: 14px;
-        line-height: 1.6;
-        color: #eee;
+        color: var(--ink);
       }
-      .step svg {
-        flex: none;
-      }
-      @media (max-height: 810px) {
-        .shell {
-          grid-template-rows: 57px minmax(0, 1fr) 25px;
-        }
-        .tile {
-          padding: 10px;
-          gap: 6px;
-        }
-        .bar {
-          height: 44px;
-        }
-        .summary {
-          min-height: 101px;
-        }
-        .chart {
-          height: 98px;
-        }
-        .neck {
-          height: 17px;
-        }
-        .wires {
-          height: 27px;
-        }
-        .wires:before {
-          top: 10px;
-        }
-        .light {
-          top: 8px;
-        }
-        .bots {
-          min-height: 28px;
-        }
-        .footnote {
-          padding-top: 6px;
-        }
-        .team {
-          gap: 9px;
-        }
-        .team .member {
-          padding: 3px;
-        }
-        .floor {
-          gap: 7px;
-        }
-        .screen {
-          height: 141px;
-        }
-      }
-      @media (max-width: 850px) {
-        header {
-          padding: 0 6px;
-          gap: 7px !important;
-        }
-        .shell {
-          grid-template-columns: 42px minmax(0, 1fr);
-          grid-template-rows: 60px minmax(0, 1fr) 32px;
-          padding-right: 5px;
-        }
-        header .lights,
-        header small,
-        header .github span,
-        kbd,
-        .hide-sm {
-          display: none;
-        }
-        .github {
-          font-size: 0;
-          margin: 0;
-          gap: 0;
-        }
-        .search {
-          width: 110px;
-          padding: 4px;
-        }
-        header h1 {
-          font-size: 16px;
-        }
-        .search input {
-          font-size: 11px;
-        }
-        footer {
-          font-size: 11px;
-          padding: 0 4px;
-          gap: 6px;
-        }
-        .fields,
-        .steps {
-          grid-template-columns: 1fr 1fr;
-        }
-        .inside,
-        .dhead,
-        .actions {
-          padding: 14px;
-        }
-        .actions .btn {
-          padding: 5px 8px;
-        }
-        .build .inside {
-          gap: 10px;
-        }
-        .step {
-          padding: 9px;
-          min-height: 90px;
-        }
-        .step p {
-          font-size: 12px;
-        }
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
-        text-rendering: geometricPrecision;
-      }
-      .tile,
-      .card {
-        transition:
-          background 0.15s,
-          border-color 0.15s,
-          transform 0.15s,
-          box-shadow 0.15s;
-      }
-      .tile:hover {
-        transform: translateY(-2px);
-      }
-      .tile:active,
-      .card:active {
-        transform: translateY(0);
+      #toast {
+        max-width: 90vw;
       }
       .side[open] {
-        animation: drawer 0.19s cubic-bezier(0.18, 0.8, 0.36, 1);
+        animation: slide 0.16s ease-out;
       }
-      dialog[open]::backdrop {
-        animation: veil 0.15s ease-out;
-      }
-      @keyframes drawer {
+      @keyframes slide {
         from {
-          transform: translateX(28px);
-          opacity: 0.35;
+          opacity: 0.4;
+          transform: translateX(20px);
         }
       }
-      @keyframes veil {
-        from {
-          opacity: 0;
+      .close-menu,
+      .menu-hide {
+        display: none;
+      }
+      @media (min-width: 961px) {
+        .compact .shell {
+          grid-template-columns: 0 minmax(0, 1fr);
+        }
+        .compact #rail {
+          visibility: hidden;
         }
       }
-      .steps .step {
-        animation-fill-mode: both;
-      }
-      .team,
-      .actions,
-      .lane {
-        overflow-wrap: anywhere;
-      }
-      .screen .row > span {
-        flex: none;
-      }
-      .night .bar h2 {
-        max-width: 25vw;
-      }
-      .inside .record {
-        overflow-wrap: anywhere;
-      }
-      .bar .btn,
-      .dhead .icon,
-      .actions .btn {
-        flex-shrink: 0;
-      }
-      @media (max-width: 920px) {
-        .night {
-          min-width: 0;
+      @media (max-width: 1230px) {
+        .shell {
+          grid-template-columns: 196px minmax(0, 1fr);
         }
-        .night > .bar {
-          flex-wrap: wrap;
-          height: auto;
-          padding: 10px;
-          gap: 7px;
+        :root {
+          --gutter: 22px;
         }
-        .night > .bar > span:not(.square) {
+        .tile {
+          padding: 12px;
+        }
+        .canvas {
+          padding-inline: 12px;
+        }
+        .tile .out {
           display: none;
         }
-        .night .bar h2 {
-          max-width: 34vw;
+        .tile b {
+          font-size: 14px;
         }
-        .work {
-          display: flex;
-          flex-direction: column;
+        .inbox-item {
+          grid-template-columns: 90px minmax(0, 1fr) 120px 98px;
         }
-        .floor {
-          order: -1;
-          min-width: 0;
-          padding: 10px;
+        .tr {
+          grid-template-columns: 72px minmax(0, 1fr) 68px 100px 82px 58px;
+          gap: 8px;
         }
-        .board {
-          grid-template-columns: repeat(5, minmax(178px, 1fr));
-          overflow: auto;
-          scroll-snap-type: x proximity;
-        }
-        .lane {
-          scroll-snap-align: start;
-        }
+      }
+      @media (max-width: 1100px) {
         .pcs {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .team {
-          border-top: 1px solid var(--line);
-          border-right: 0;
+        .factories {
+          grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+          gap: 12px;
         }
-        .team > div:last-child {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
+        .branch {
+          padding-top: 0;
         }
-        .team > div:last-child h3 {
-          grid-column: 1/-1;
-        }
-        .map {
-          padding: 0 12px;
-        }
-        .map .bar {
-          position: sticky;
-          left: 12px;
-          width: calc(100vw - 80px);
-          min-height: 50px;
-          flex-wrap: wrap;
-          gap: 5px;
-        }
-        .map .bar .muted {
+        .branch:before,
+        .branch:after,
+        .factories:before {
           display: none;
+        }
+        .hub {
+          margin-bottom: 16px;
+        }
+        .tile .out {
+          display: block;
         }
       }
-      @media (max-width: 550px) {
-        .night .bar h2 {
-          max-width: 32vw;
+      @media (max-width: 960px) {
+        .shell {
+          grid-template-columns: 0 minmax(0, 1fr);
+          grid-template-rows: 56px minmax(0, 1fr);
         }
-        .bar .btn {
-          font-size: 12px;
-          padding: 4px 7px;
-        }
-        .board {
-          grid-template-columns: repeat(5, minmax(73vw, 1fr));
-        }
-        .night .bar .square {
+        #rail {
           display: none;
         }
-        .pcs {
+        .close-menu {
           display: flex;
-          overflow: auto;
-          scroll-snap-type: x proximity;
+          margin-left: auto;
         }
-        .monitor {
-          flex: 0 0 100%;
-          scroll-snap-align: start;
+        .compact #rail {
+          display: flex;
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: min(280px, 88%);
+          z-index: 3;
         }
-        .team > div:last-child {
-          grid-template-columns: 1fr;
+        .compact .menu-hide {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: #0009;
+          z-index: 2;
+          border-radius: 0;
         }
-        .team .member {
-          white-space: normal;
-        }
-        .fields,
-        .steps {
-          grid-template-columns: 1fr;
-        }
-        .screen {
-          height: 148px;
-        }
-        header h1 {
-          white-space: nowrap;
-          font-size: 14px;
-        }
-        header .avatar {
-          width: 27px;
-          height: 27px;
+        #content {
+          scrollbar-gutter: auto;
         }
         header {
-          gap: 5px !important;
+          padding: 0 14px;
         }
-        .listpage {
-          min-width: 0;
+        .search {
+          width: 220px;
         }
-        .listpage .bar {
-          padding: 8px;
-          gap: 6px;
-          height: auto;
-          flex-wrap: wrap;
-        }
-        .listpage .bar h2 {
-          font-size: 13px;
+        .night .bar {
+          margin-bottom: 16px;
         }
         .tr {
-          display: flex;
-          flex-wrap: wrap;
-          padding: 11px;
+          grid-template-columns: 78px minmax(0, 1fr) 78px 96px 78px 56px;
         }
-        .tr .text {
-          flex: 1;
-          min-width: 60%;
+      }
+      @media (max-width: 740px) {
+        :root {
+          --gutter: 16px;
         }
+        header {
+          gap: 8px;
+          padding: 0 10px;
+        }
+        header h1 {
+          max-width: 25vw;
+          font-size: 14px;
+        }
+        .search {
+          width: 156px;
+          gap: 4px;
+        }
+        .search input {
+          font-size: 13px;
+        }
+        kbd,
+        .inbox-item .place,
+        header .local,
         .th {
           display: none;
         }
-        .monitor > .row {
+        #content > div {
+          padding: 22px var(--gutter) 30px;
+        }
+        .inbox-item {
+          grid-template-columns: 95px 1fr;
+          gap: 8px;
+          padding: 12px 2px;
+        }
+        .inbox-item .open {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .inbox-item .subject {
+          grid-column: 1/-1;
+        }
+        .inbox-item .reason {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        .tr {
+          grid-template-columns: 1fr 1fr auto;
+          gap: 7px;
+          font-size: 12px;
+        }
+        .tr .text {
+          grid-column: 1/-1;
+          grid-row: 1;
+        }
+        .tr .assignee,
+        .tr .checks {
+          display: none;
+        }
+        .map section + section {
+          margin-top: 26px;
+        }
+        .canvas {
+          padding-block: 18px;
+        }
+        .night .bar {
           flex-wrap: wrap;
+        }
+        .night .bar h2 {
+          font-size: 17px;
+        }
+        .bar h2 {
+          font-size: 16px;
+        }
+        .board {
+          grid-template-columns: 1fr;
+          overflow: visible;
+        }
+        .lane {
+          min-height: 0;
+        }
+        .blank {
+          min-height: 40px;
+        }
+        .pcs {
+          grid-template-columns: 1fr;
+        }
+        .screen {
+          min-height: 0;
+        }
+        .fields {
+          gap: 10px;
+        }
+        .inside,
+        .actions,
+        .dhead {
+          padding: 14px 16px;
+        }
+        .actions {
+          gap: 6px;
+        }
+        .actions .btn {
+          padding: 6px 9px;
+          font-size: 12px;
+        }
+        .actions small {
+          width: 100%;
+          flex: auto;
+        }
+        .resource {
+          overflow-wrap: anywhere;
+        }
+        .drop {
+          padding: 6px 8px;
+          gap: 5px;
+        }
+      }
+      @media (max-width: 520px) {
+        header h1 {
+          max-width: none;
+          flex: none;
+        }
+        header h1 button.link {
+          white-space: nowrap;
+        }
+        .search {
+          position: relative;
+          width: 34px;
+          flex: none;
+          padding: 0;
+          justify-content: center;
+          cursor: pointer;
+          background: transparent;
+          border-color: transparent;
+        }
+        .search input {
+          position: absolute;
+          inset: 0;
+          padding: 0;
+          width: 100%;
+          opacity: 0;
+          cursor: pointer;
+        }
+        .search:is(:focus-within, :has(input:not(:placeholder-shown))) {
+          flex: 1;
+          cursor: text;
+          justify-content: flex-start;
+          background: #1b1c20;
+          border-color: #444750;
+          padding: 0 8px;
+        }
+        .search:is(:focus-within, :has(input:not(:placeholder-shown))) input {
+          position: static;
+          opacity: 1;
+          cursor: text;
+        }
+        header:has(.search:focus-within, .search input:not(:placeholder-shown)) :is(h1, .grow) {
+          display: none;
+        }
+        header {
+          gap: 6px;
+        }
+        header .btn {
+          padding-inline: 10px;
+        }
+        .hub span {
+          font-size: 12px;
+        }
+        .inbox-item .label,
+        .inbox-item .open {
+          min-height: 24px;
+        }
+        .tr {
+          grid-template-columns: 1fr 64px 76px;
+          gap: 6px;
+        }
+
+        .tile .goal {
+          min-height: 0;
+        }
+        .tile {
+          gap: 7px;
+        }
+        .canvas {
+          padding: 12px;
+        }
+        .hub {
+          padding: 9px 12px;
+        }
+        .resource small {
+          display: none;
+        }
+        .actions .link {
+          padding: 2px;
+        }
+      }
+      @media (max-width: 375px) {
+        .hub {
+          gap: 6px;
+          padding: 9px 6px;
+        }
+        .hub .divider {
+          display: none;
+        }
+        .inbox-item .mono {
+          margin-left: 5px;
+        }
+        header .btn {
+          padding-inline: 8px;
+        }
+        header .btn svg {
+          display: none;
+        }
+        .fields {
+          grid-template-columns: 1fr;
         }
       }
       @media (prefers-reduced-motion: reduce) {
         *,
-        *::before,
-        *::after,
         *::backdrop {
           animation: none !important;
           transition: none !important;
-          transform: none !important;
         }
+      }
+      .extra {
+        margin-top: 12px;
+        row-gap: 12px;
+      }
+      .extra .branch {
+        padding-top: 0;
+      }
+      .extra:before,
+      .extra .branch:before,
+      .extra .branch:after {
+        display: none;
+      }
+      .nav-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .drop {
+        max-width: min(170px, 45vw);
+      }
+      .drop .ell {
+        display: block;
+      }
+      .resource {
+        min-width: 0;
       }
     </style>
   </head>
   <body>
     <div class="shell">
+      <aside id="rail" aria-label="主导航"></aside>
+      <button class="menu-hide" data-act="toggle" tabindex="-1" aria-label="收起导航"></button>
       <header class="row">
-        <span class="lights"><i></i><i></i><i></i></span><span id="avatar"></span>
-        <div>
-          <h1>goodnight 软件工厂</h1>
-          <small>@local</small>
-        </div>
-        <div class="grow"></div>
+        <button class="icon" id="toggle" data-act="toggle" aria-label="切换导航栏" aria-controls="rail"></button>
+        <h1 class="ell" id="heading">工作台</h1>
+        <span class="grow"></span>
         <label class="row search"
           ><span id="mag"></span
-          ><input type="search" id="search" aria-label="搜索任务" placeholder="搜索 Issue 或 PR" /><kbd
+          ><input type="search" id="search" aria-label="搜索任务" placeholder="搜索 Issue 或 PR" disabled /><kbd
             >Ctrl K</kbd
           ></label
-        ><button class="github" data-act="github" id="gh"></button>
+        >
+        <button class="link local" id="status" data-act="help">本地演示</button>
+        <button class="btn primary" data-act="new" id="newIssue" disabled>新建 Issue</button>
       </header>
-      <aside id="rail"></aside>
-      <main id="content"></main>
-      <footer id="status"></footer>
+      <main id="content" tabindex="-1"><div class="empty" role="status">正在读取本地任务…</div></main>
     </div>
     <dialog id="modal" aria-labelledby="mTitle"></dialog>
     <div id="toast" role="status" hidden></div>
@@ -1483,6 +1412,16 @@
       'use strict'
       const $ = (id) => document.getElementById(id)
       const glyph = {
+        map: 'M4 3h6v7H3V4q0-1 1-1zM14 3h6q1 0 1 1v6h-7zM3 14h7v7H4q-1 0-1-1zM14 14h7v6q0 1-1 1h-6z',
+        inbox: 'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2l2 9v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5zM2 14h6l1 3h6l1-3h6',
+        scan: 'M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20',
+        code: 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+        shield: 'M12 2l9 4q0 12-9 16Q3 18 3 6zM8 12l3 3 5-6',
+        moon: 'M21 14a9.2 9.2 0 1 1-11-11 8.3 8.3 0 0 0 11 11Z',
+        team: 'M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 6m2 4q4 0 4 6',
+        out: 'M6 18 18 6M7 6h11v11',
+        right: 'm9 6 6 6-6 6',
+        route: 'M9 4h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM6 16v-4h12v4m-6-4V9',
         board: 'M3 4h18v16H3zM9 4v16M15 4v16',
         list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
         issue: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
@@ -1521,28 +1460,18 @@
         levels = ['高优先级', '中优先级', '低优先级']
       const repos = ['网页端', '服务端', '桌面端', '工具库', '移动端'],
         codes = ['web', 'api', 'desktop', 'toolkit', 'mobile']
-      const colors = [
-        ['#4d6cdd', '#eef3ff'],
-        ['#8553c6', '#f4edff'],
-        ['#17806e', '#e5f7f3'],
-        ['#b66d22', '#fff1dd'],
-        ['#c34b81', '#fcebf4'],
-      ]
-      const menus = ['工厂地图', '问题 · Issues', '合并请求 · PR', '待我审批']
+      const menus = ['工作台', '问题列表', '合并请求', '待我审批']
+      const mark =
+        '<svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="currentColor"><path d="M15 2a14 14 0 1 0 15 16Q26.5 22 21 21A11 11 0 0 1 15 2Z"/><path d="M24 1q.9 6.6 7 7.5-6.1.9-7 7.5-.9-6.6-7-7.5Q23.1 7.6 24 1Z"/></svg>'
       const stage = (i) =>
-        `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="${['#9095a9', '#6657dc', '#d7911a', '#3382e0', '#149e78'][i]}" fill="${['none', '#f1edff', '#fff6e3', '#eaf4ff', '#149e78'][i]}" stroke-width="1.65" ${i ? '' : 'stroke-dasharray="2.5 1.6"'}/>${['', '<path fill="#6851d7" d="M8 3.8a4.2 4.2 0 0 1 0 8.4z"/>', '<circle cx="8" cy="8" r="3" fill="#d7911a"/>', '<path d="M8 4v4l2.6 1.7" stroke="#3382e0" stroke-width="1.5" fill="none"/>', '<path d="m4.6 8 2.2 2.1 4.4-4.4" stroke="white" stroke-width="1.6" fill="none"/>'][i]}</svg>`
-      function logo(a, size = 17) {
-        const path =
-          a === 0
-            ? '<rect width="24" height="24" rx="7" fill="#232635"/><path d="m5.5 8 4.5 4-4.5 4m7-1h6" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>'
-            : '<path d="M2 19Q7 18 10 7q2-6 4 0 3 11 8 12" stroke="#397df7" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 7q3 11 8 12" stroke="#ec5562" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M2 19q3-1 5-5" stroke="#00ae86" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 16q2 2 4 3" stroke="#ffb129" stroke-width="4" fill="none" stroke-linecap="round"/>'
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24">${path}</svg>`
-      }
-      const dot = (i) => `<i class="dot" style="--dot:${colors[i][0]}"></i>`
-      const repoTag = (i) =>
-        `<span class="tag repo" style="--rc:${colors[i][0]};--rb:${colors[i][1]}" title="${codes[i]}">${dot(i)}${repos[i]}</span>`
+        icon(
+          ['issue', 'code', 'scan', 'clock', 'ok'][i],
+          16,
+          ['#acafbe', '#b5b4ff', '#9ac3f0', '#f1bd7f', '#86d5b5'][i],
+        )
+      const repoTag = (i) => `<span class="tag repo" title="${codes[i]}">${repos[i]}</span>`
       const priority = (i) =>
-        `<svg width="15" height="15" viewBox="0 0 16 16" role="img" aria-label="${levels[i]}"><title>${levels[i]}</title>${[0, 1, 2].map((j) => `<rect x="${1 + j * 5}" y="${10 - 3 * j}" width="3" height="${4 + 3 * j}" rx="1" fill="${j + i < 3 ? ['#e66655', '#e4a43b', '#8a97af'][i] : '#dfe1e9'}"/>`).join('')}</svg>`
+        `<svg width="15" height="15" viewBox="0 0 16 16" role="img" aria-label="${levels[i]}"><title>${levels[i]}</title>${[0, 1, 2].map((j) => `<rect x="${1 + 5 * j}" y="${10 - j * 3}" width="3" height="${4 + 3 * j}" rx="1" fill="${j + i < 3 ? ['#f1bd7f', '#babdce', '#a2a4ae'][i] : '#474953'}"/>`).join('')}</svg>`
       const time = () =>
         new Date().toLocaleString('zh-CN', {
           month: '2-digit',
@@ -1559,9 +1488,9 @@
             0,
             0,
             0,
-            '4K 屏幕下头像模糊',
-            '高分辨率屏幕上，头像边缘出现锯齿。',
-            ['覆盖两种缩放比例', '对比头像清晰度'],
+            '高分屏下图标模糊',
+            '高分辨率屏幕上，工具栏图标边缘出现锯齿。',
+            ['覆盖两种缩放比例', '对比图标清晰度'],
           ],
           [
             127,
@@ -1636,7 +1565,7 @@
             prs: pr ? [{ r, n: pr }] : [],
             log: [],
             final: s === 4 && id === 120,
-            blocked: id === 125 ? '工具被拒，退出码 0' : '',
+            blocked: id === 125 ? '读取权限被拒，进程返回 0 但未读到文件' : '',
             proof: '',
             review: '',
           }
@@ -1701,14 +1630,32 @@
       async function save(next, msg, inspect, teams = factories, enter) {
         if (busy) return
         busy = true
+        modal.setAttribute('aria-busy', 'true')
         try {
           const res = await call('PUT', JSON.stringify({ rev, state: { items: next, factories: teams } }))
-          if (!res.ok) return error(await res.text())
+          if (!res.ok) {
+            const message = await res.text()
+            if (!factories.length) return loadFailure()
+            return error(message || '保存失败，请重试')
+          }
           rev++
+          // 只在演示数据写入成功后重置当前页面。
+          if (teams !== factories && enter === undefined) {
+            current = 4
+            view = 0
+            search.value = ''
+            repo = agent = level = scope = -1
+            searchFrom = null
+            historyByPage.clear()
+            $('content').scrollTop = 0
+          }
           items = next
           factories = teams
           if (enter !== undefined) {
+            remember()
             current = enter
+            searchFrom = null
+            repo = agent = level = -1
             view = 4
             search.value = ''
             $('content').scrollTo(0, 0)
@@ -1723,10 +1670,18 @@
           if (inspect) openTask(inspect)
           else if (msg) toast(msg)
         } catch {
-          error('本机工作台已断开，修改未保存。请检查运行窗口。')
+          if (!factories.length) loadFailure()
+          else error('本机工作台已断开，修改未保存。请检查运行窗口后重试。')
         } finally {
+          modal.removeAttribute('aria-busy')
           busy = false
         }
+      }
+      function loadFailure() {
+        $('content').innerHTML =
+          '<div class="empty" role="alert">无法读取或初始化本地数据，请检查 goodnight 运行窗口。' +
+          act('reload', '重新加载') +
+          '</div>'
       }
       async function start() {
         try {
@@ -1741,12 +1696,13 @@
             render()
           }
         } catch {
-          $('content').innerHTML = '<div class="empty">未连接到本机 SQLite。请双击 goodnight.exe 打开原型。</div>'
+          loadFailure()
         }
       }
       function drop(id, placeholder, names, value, image) {
-        return `<label class="row drop ${value < 0 ? '' : 'chosen'}">${image}${names[value] || placeholder}${icon('down', 13)}<select aria-label="${placeholder}" id="${id}"><option value="-1">${placeholder}</option>${options(names, value)}</select></label>`
+        return `<label class="row drop ${value < 0 ? '' : 'chosen'}">${image}<span class="ell">${names[value] || placeholder}</span>${icon('down', 13)}<select aria-label="${placeholder}" id="${id}"><option value="-1">${placeholder}</option>${options(names, value)}</select></label>`
       }
+      const filtered = () => repo >= 0 || agent >= 0 || level >= 0 || search.value.trim()
       function matches(t, prs = t.prs) {
         const q = search.value.trim().toLowerCase()
         return (
@@ -1773,29 +1729,22 @@
           pr ? t.prs.filter((x) => (repo < 0 || repo === x.r) && matches(t, [x])).map((x) => [t, x]) : [[t, null]],
         )
         if (!rows.length)
-          return '<div class="empty">' + icon('issue', 32) + '没有匹配的记录' + act('clear', '清除筛选') + '</div>'
-        return `<div class="table"><div class="tr th">${[pr ? 'PR' : 'Issue', '标题', '仓库', '阶段', '开发者', '验收项'].map((x) => '<span>' + x + '</span>').join('')}</div>${rows.map(([t, x]) => `<button data-task="${t.id}" class="tr"><span class="row mono">${icon(pr ? 'pr' : 'issue', 15)}#${x ? x.n : t.id}</span><div class="text">${esc(t.title)}${x ? '<small>Issue #' + t.id + ' · main</small>' : ''}</div><span>${repoTag(x ? x.r : t.r)}</span><span class="row">${stage(t.s)}${t.blocked ? '已阻塞' : stages[t.s]}</span><span class="row">${logo(t.a)}${agents[t.a]}</span>${checkTag(t)}</button>`).join('')}</div>`
+          return (
+            '<div class="empty">' +
+            (filtered()
+              ? '没有匹配的记录'
+              : view === 3
+                ? '暂时没有待审批的任务'
+                : pr
+                  ? '尚未关联 PR'
+                  : '暂无问题') +
+            '</div>'
+          )
+        return `<div class="table"><div class="tr th">${[pr ? 'PR' : 'Issue', '标题', '仓库', '阶段', '开发者', '验收项'].map((x) => '<span>' + x + '</span>').join('')}</div>${rows.map(([t, x]) => `<button data-task="${t.id}" class="tr"><span class="row mono">${icon(pr ? 'pr' : 'issue', 15)}#${x ? x.n : t.id}</span><div class="text">${esc(t.title)}${x ? '<small>Issue #' + t.id + ' · main</small>' : ''}</div><span>${repoTag(x ? x.r : t.r)}</span><span class="row">${t.blocked || t.failed ? icon('warn', 16, 'var(--bad)') : t.s === 4 && !t.final ? icon('refresh', 16, 'var(--violet)') : stage(t.s)}${stateLabel(t)}</span><span class="row assignee">${agents[t.a]}</span>${checkTag(t)}</button>`).join('')}</div>`
       }
 
-      const people = ['Daifuku', 'Crumb', 'Matcha', 'Gyoza', 'Katsu']
-      const purposes = ['倾听用户反馈', '清理冗余代码', '负责分工，不写代码', '检查验收证据', '负责夜间任务']
       const names = ['用户反馈', '代码巡检', '开发工厂', '验证实验室', '夜班工厂']
-      const jobs = ['归纳用户反馈', '检查重复逻辑', '分配开发任务', '复核测试证据', '分派待修问题']
-      const palette = [
-        '#378bfc',
-        '#f7872d',
-        '#23bb86',
-        '#ffb224',
-        '#9c6aff',
-        '#f155a2',
-        '#56bcec',
-        '#1fbba5',
-        '#ed6964',
-        '#85c649',
-        '#ac856d',
-      ]
       const roles = ['主管', '侦察员', '修复员 1', '修复员 2', '应用测试员', '记录员', '审批员']
-      const colorsByRole = [4, 0, 3, 5, 1, 7, 6]
       const rules = ['提交的记录保存在本地', '登录相关改动等你批准', '同仓同问题只提一个 PR', '缺少证据不能合并']
       const resources = [
         ['poteto/how', '先理解，再修改'],
@@ -1805,20 +1754,6 @@
         ['poteto/noodle', '用技能编排智能体'],
       ]
       const ghMark = `<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.5 21.4c.6.2.8-.2.8-.6v-2.1c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.5 1.2 3.2.9.1-.7.4-1.2.8-1.5-2.5-.3-5.1-1.3-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-3 0 0 .9-.3 3.1 1.1a11 11 0 0 1 5.5 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.7.1 3 .7.8 1.1 1.8 1.1 3 0 4.2-2.6 5.2-5.1 5.5.4.4.8 1.1.8 2.1v3c0 .4.2.8.8.6A11 11 0 0 0 12 1Z"/></svg>`
-      function avatar(size) {
-        return `<svg class="avatar" width="${size}" height="${size}" viewBox="0 0 64 64"><rect width="64" height="64" fill="#cee8ff"/><path d="M4 64Q0 54 11 43C3 2 50-15 55 26Q55 39 62 52L60 64" fill="#302a2e"/><path d="M17 64Q19 44 31 44Q49 45 52 64" fill="#c93839"/><ellipse cx="31" cy="29" rx="20" ry="21" fill="#ffe3c9"/><path d="M10 32C1 5 42-11 53 21L52 39Q39 20 33 13L33 22 26 14 26 22 20 16Z" fill="#3e3435"/><g fill="none" stroke="#574449" stroke-width="1.6"><circle cx="22" cy="31" r="7.5"/><circle cx="40" cy="31" r="7.5"/><path d="M29 31h4m-15 1q4-5 8 0m10 0q4-5 8 0"/></g><path d="M27 39q4 9 9 0" fill="#b84841"/><path d="M9 61l4-14 15 3-5 14" fill="#f6cc63"/></svg>`
-      }
-      function bot(i, size = 17) {
-        const shape = [
-          'M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22',
-          'M2 12 9 3Q12-1 15 3L22 12Q26 22 12 22T2 12',
-          'M5 9Q5 1 12 1T19 9Q25 9 23 16L17 22H7L1 16Q-1 9 5 9',
-          'M12 1 23 6V18L12 23 1 18V6Z',
-          'M1 14Q1 10 12 1 23 10 23 14T12 23 1 14',
-          'M1 18 9 4Q12-1 15 4L23 18Q25 23 12 22T1 18',
-        ]
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${shape[i % 6]}" fill="${palette[i % 11]}"/><g fill="white"><rect x="8" y="9.5" width="3" height="6.5" rx="1.5"/><rect x="13.5" y="9.5" width="3" height="6.5" rx="1.5"/></g></svg>`
-      }
       function seed() {
         const fs = names.map((name, i) => ({
           name,
@@ -1856,154 +1791,196 @@
       }
       const workspace = (i) => items.filter((t) => t.factory === i)
       const approves = (tasks) => tasks.filter((t) => t.s === 3).length
-      const total = () => factories.reduce((n, f) => n + f.num, 0)
-      const activeCount = (i) => Math.max(0, factories[i].num - 1 - approves(workspace(i)))
-      const tileButton = (i, body, cls = '') => `<button data-factory="${i}" class="tile ${cls}">${body}</button>`
-      function mapView() {
-        const count = approves(items),
-          included = factories.map((f, i) => i)
-        const heads = included
-          .map((i) => {
-            const f = factories[i],
-              k = f.lead,
-              a = approves(workspace(i))
-            return tileButton(
-              i,
-              `<div class="row"><span class="square">${bot(k, 27)}</span><div><b>${people[k]}</b><span class="sub">${purposes[k]}</span></div></div>
- <div class="row info">${bot((k + 6) % 11, 15)}${bot((k + 7) % 11, 15)} ${f.num} 位智能体<span class="grow"></span><span class="mint">· ${activeCount(i)}</span>${a ? '<span class="gold">· ' + a + '</span>' : ''}</div>
- <div class="bottomline row muted">${bot((k + 6) % 11, 14)}${jobs[k]}</div>`,
-            )
-          })
-          .join('')
-        const plants = included
-          .map((i) => {
-            const f = factories[i],
-              k = f.lead,
-              tasks = workspace(i),
-              n = approves(tasks)
-            return tileButton(
-              i,
-              `<div class="row"><span class="square">${icon('board', 18)}</span><div class="ell"><b>${esc(f.name)}</b><span class="sub">工厂 · ${f.num} 位智能体</span></div><span class="grow"></span><span class="muted">↗</span></div>
- <div class="bots">${Array.from({ length: f.num }, (_, j) => '<span>' + bot(k === 4 ? colorsByRole[j] : (j * 3 + k) % 11, 15) + '</span>').join('')}</div>
- <div class="row info"><span class="mint">· ${activeCount(i)} 位工作中</span>${n ? '<span class="gold">· ' + n + ' 待审批</span>' : ''}</div>
- <div class="bottomline"><div class="row muted">${bot((k + 7) % 11, 14)}<span class="ell">${esc(tasks.find((t) => !t.s)?.title || f.goal)}</span></div>${tasks.length} 个问题 · ${tasks.reduce((n, t) => n + t.prs.length, 0)} 个 PR</div>`,
-              i === current ? 'lit' : '',
-            )
-          })
-          .join('')
-        const refs = included
-          .map((i) => {
-            const [repo, desc] = resources[factories[i].lead]
-            return `<button data-resource="${factories[i].lead}" class="tile resource"><div class="row"><span class="square">${ghMark}</span><div class="ell"><b title="${repo}">${repo.replace('poteto/verification-skill-example', 'verification-skill')}</b><span class="sub">GitHub · 参考项目</span></div></div><div class="bottomline">· ${desc}</div></button>`
-          })
-          .join('')
-        const neck = '<div class="grid neck">' + '<i></i>'.repeat(factories.length) + '</div>'
-        return `<section class="map" style="--cols:${factories.length};min-width:${Math.max(1030, factories.length * 206)}px">
- <div class="bar row"><b>工厂地图</b><span class="muted">${factories.length} 位主管 · ${total()} 位智能体 · ${factories.length} 座工厂 · 5 个 GitHub 仓库</span><div class="grow"></div>${act('approvals', nLabel(count), count ? 'btn amber' : 'btn green')}${act('build', icon('plus', 14) + '新建工厂')}</div>
- <div class="summary"><div class="row stats"><div><strong>10,926</strong><small>10 月合并 PR</small></div><div><strong>13 倍</strong><small>约为 6 月的</small></div><div><strong>≈0.5%</strong><small>回滚率</small></div></div>
- <button data-act="approvals" class="owner tile"><div class="row">${avatar(61)}<div><b>我的工作台</b><span class="sub">设定目标，最终审批</span></div></div><span class="${count ? 'gold' : 'mint'}">${count ? '· 有 ' + count + ' 个问题等你确认' : '✓ 暂无待审批问题'}</span></button>
- <div class="chart">${[809, 1784, 4203, 5648, 10926].map((n, i) => `<div>${n.toLocaleString('en-US')}<i style="height:${n / 165}%"></i>${i + 6} 月</div>`).join('')}</div></div>
- <div class="wires">${included
-   .slice(1, -1)
-   .map(
-     (i) =>
-       '<i style="left:' +
-       (i * 100) / (factories.length - 1) +
-       '%;height:' +
-       (i * 2 === factories.length - 1 ? '100%' : '58%') +
-       '"></i>',
-   )
-   .join(
-     '',
-   )}<b class="light" style="left:21%;color:#448eff"></b><b class="light" style="left:51%;color:#31b183"></b></div>
- <div class="grid leads">${heads}</div>${neck}<div class="grid factories">${plants}</div>${neck}<div class="grid resources">${refs}</div>
- <div class="row between footnote"><span>上方为参考图中的历史演示数字，不代表本机产出</span><span>选择工厂进入任务看板 ↗</span></div></section>`
+
+      const factoryIcon = (i) => icon(['inbox', 'scan', 'code', 'shield', 'moon'][i] || 'box', 18)
+      const pulls = (tasks) => tasks.reduce((n, t) => n + t.prs.length, 0)
+      const stateLabel = (t) =>
+        t.blocked ? '已阻塞' : t.failed ? '复验失败' : t.s === 4 ? (t.final ? '复验通过' : '待复验') : stages[t.s]
+      const flagged = (t) => t.blocked || t.failed || t.s === 3 || (t.s === 4 && !t.final)
+      function attention(t) {
+        const [ic, cls, why, action] = t.blocked
+          ? ['warn', 'bad', t.blocked, '处理阻塞']
+          : t.failed
+            ? ['warn', 'bad', t.log[0].text, '重新复验']
+            : t.s === 3
+              ? ['clock', 'gold', agents[1 - t.a] + ' 已复核，' + count(t) + ' 项验收全部通过', '查看审批']
+              : ['refresh', 'purple', '已模拟合并到 main，等待主分支验证', '记录复验']
+        return `<button class="inbox-item" data-task="${t.id}">
+ <span class="row label ${cls}">${icon(ic, 17)}${stateLabel(t)}</span>
+ <span class="subject ell"><span class="row"><span class="ell">${esc(t.title)}</span><span class="mono">#${t.id}</span></span><span class="reason ell">${esc(why)}</span></span>
+ <span class="place ell muted">${esc(factories[t.factory].name)}</span>
+ <span class="row open">${action}${icon('right', 15)}</span>
+ </button>`
       }
-      function nLabel(n) {
-        return n ? '· ' + n + ' 待审批' : '✓ 审批已处理'
+      let scope = -1
+      function mapView() {
+        const inbox = items.filter((t) => flagged(t) && (scope < 0 || scope === t.factory))
+        const order = (t) => (t.blocked || t.failed ? 0 : t.s === 3 ? 1 : 2)
+        inbox.sort((a, b) => order(a) - order(b))
+        const nodes = factories.map((f, i) => {
+          const tasks = workspace(i),
+            need = tasks.filter(flagged).length
+          return `<div class="branch"><button data-factory="${i}" class="tile ${need ? 'lit' : ''}" title="${esc(f.name)} · ${esc(f.goal)}">
+   <span class="row"><span class="factory-icon">${factoryIcon(i)}</span><b class="ell">${esc(f.name)}</b><span class="out row">${icon('out', 15)}</span></span>
+   <span class="goal">${esc(f.goal)}</span>
+   <span class="tile-foot row"><span class="row" title="Issue 数量">${icon('issue')}${tasks.length}</span>
+   <span class="row" title="PR 数量">${icon('pr')}${pulls(tasks)}</span>
+   <span class="grow"></span>${need ? '<small class="gold">' + need + ' 待处理</small>' : ''}</span>
+   </button></div>`
+        })
+        return `<div class="map"><section>
+ <div class="bar row"><h2>待你处理<span class="count">${inbox.length}</span></h2>${drop(
+   'byFactory',
+   '全部工厂',
+   factories.map((f) => esc(f.name)),
+   scope,
+   '',
+ )}</div>
+ <div class="inbox">${inbox.map(attention).join('') || '<div class="empty">' + icon('ok', 22, 'var(--mint)') + (scope < 0 ? '暂时没有需要你处理的任务' : '该工厂暂时没有待处理任务' + act('scopeAll', '查看全部工厂', 'link')) + '</div>'}</div>
+ </section>
+ <section><div class="row bar"><h2>工厂地图<span class="count">${factories.length}</span></h2>${act('build', icon('plus') + '新建工厂')}</div>
+ <div class="canvas"><button class="hub row" data-act="all">${icon('route', 19)}<b>全部任务</b><span class="divider"></span><span>${items.length} 个 Issue</span><span>${pulls(items)} 个 PR</span></button>
+ <div class="factories">${nodes.slice(0, 5).join('')}</div>
+ ${nodes.length > 5 ? '<div class="factories extra">' + nodes.slice(5).join('') + '</div>' : ''}</div>
+ </section></div>`
+      }
+
+      const roleIcons = ['route', 'inbox', 'code', 'code', 'scan', 'list', 'approve']
+      const roleInfo = [
+        '协调任务与交接，不修改代码',
+        '整理复现步骤和优先级',
+        'Codex 开发，AGY 复核',
+        'AGY 开发，Codex 复核',
+        '核对用户操作和反例',
+        '保存验证材料和复核记录',
+        '检查证据，等待人工决定',
+      ]
+      function team() {
+        const f = factories[current]
+        show(
+          '成员与规则',
+          `<p class="text">${esc(f.goal)}</p><div><h3>协作规则</h3>${rules.map((s) => '<div class="rule row">' + icon('ok', 14) + s + '</div>').join('')}</div>
+ <div><h3>模拟成员 · ${f.num}</h3>${Array.from({ length: f.num }, (_, i) => `<div class="member row">${icon(roleIcons[i] || 'user')}<b>${roles[i] || '协作员 ' + (i - 6)}</b><small>${roleInfo[i] || '协助核对测试材料'}</small></div>`).join('')}</div>`,
+          primary('close', '知道了'),
+        )
       }
       function card(t) {
-        const r = t.s === 2 ? 4 : t.s === 3 ? 6 : t.a + 2
-        return `<button class="card" data-task="${t.id}"><div class="title">${esc(t.title)}</div>
- <div class="row by">${bot(colorsByRole[r], 15)}${roles[r]}<span class="mono">#${t.id}</span></div>
- <div class="small ${t.blocked || t.s === 3 || t.failed ? 'gold' : t.final ? 'mint' : ''}">${esc(t.blocked || ['刚发现', agents[t.a] + ' 正在修复', agents[1 - t.a] + ' 复核 · ' + count(t) + '/' + t.checks.length, '等待你的确认', t.failed ? '已合并，复验失败' : t.final ? '✓ 已合并，复验通过' : '已合并，待复验'][t.s])}</div>
- ${!t.blocked && [1, 2].includes(t.s) ? '<div class="meter"><div style="width:' + (t.s === 1 ? 28 : 55 + (count(t) * 35) / t.checks.length) + '%"></div></div>' : ''}</button>`
+        const progress = t.s === 2 ? count(t) / t.checks.length : 0
+        const desc =
+          t.blocked ||
+          [
+            '待派发给 ' + agents[t.a],
+            agents[t.a] + ' · ' + (t.prs.length ? t.prs.length + ' 个 PR' : '待关联 PR'),
+            agents[1 - t.a] + ' 复核 · ' + count(t) + '/' + t.checks.length,
+            '等待你的确认',
+            t.failed ? '已合并，复验失败' : t.final ? '已合并，复验通过' : '已合并，待复验',
+          ][t.s]
+        return `<button class="card ${t.blocked || t.failed ? 'blocked' : ''}" data-task="${t.id}">
+ <span class="row by"><span class="mono">#${t.id}</span>${repos[t.r]}${priority(t.p)}</span>
+ <span class="title">${esc(t.title)}</span>
+ <small class="${t.blocked || t.failed ? 'bad' : t.s === 3 ? 'gold' : t.final ? 'mint' : ''}">${esc(desc)}</small>
+ ${t.s === 2 ? '<div class="meter"><div style="width:' + progress * 100 + '%"></div></div>' : ''}
+ </button>`
       }
-      function monitor(i, tasks) {
-        const f = factories[current],
-          a = tasks.find((t) => t.s === 1 && !t.blocked) || tasks[0],
-          r = [1, 2, 0, 5][i]
-        const body = [
-          `<b>${tasks.filter((t) => t.s !== 4).length} 个开放问题</b>${tasks
-            .slice(0, 4)
-            .map(
-              (t) =>
-                '<div class="row"><div class="ell">' +
-                esc(t.title) +
-                '</div><span class="mint">' +
-                stages[t.s] +
-                '</span></div>',
-            )
-            .join('')}`,
-          `<div class="mono mint">$ pnpm lint<br>✓ 规则检查通过<br>$ pnpm test<br>→ ${esc((a?.title || '等待派发').slice(0, 11))}<br>▌</div>`,
-          `<div class="faux">目标 · ${esc(f.goal.slice(0, 34))}</div><div class="faux reply">收到，开始模拟</div>`,
-          `<small>本班次已合并</small><h2 class="mint">${tasks.filter((t) => t.s === 4).length} 个问题</h2>${tasks
-            .filter((t) => t.s === 4)
-            .slice(0, 2)
-            .map((t) => '<div class="row"><span class="ell">' + esc(t.title) + '</span>#' + t.id + '</div>')
-            .join('')}`,
+      const screens = ['待派发', '开发记录', '独立复核', '合并与复验']
+      const records = (tasks, i) =>
+        tasks.filter((t) => [t.s === 0, t.s === 1, t.s === 2 || t.s === 3, t.s === 4][i])
+      const screenInfo = (t, i) =>
+        [
+          agents[t.a],
+          t.blocked ? '已阻塞' : agents[t.a],
+          t.s === 3 ? '待审批' : count(t) + '/' + t.checks.length,
+          stateLabel(t),
         ][i]
-        return `<button class="monitor" data-pc="${i}"><div class="wallpaper"><div class="screen"><div class="row" style="margin-bottom:7px"><span class="lights"><i></i><i></i><i></i></span><span class="muted ell">${['# 问题队列', '模拟终端', people[f.lead], '验收记录'][i]}</span></div>${body}</div></div><div class="row">${bot(colorsByRole[r])}${roles[r]}<span class="muted ell">${['整理反馈', '修复问题', '核对目标', '整理证据'][i]}</span></div></button>`
+      function monitor(i, tasks) {
+        const group = records(tasks, i)
+        return `<button class="monitor" data-pc="${i}"><div class="screen">
+ <h3 class="row">${icon(['inbox', 'code', 'scan', 'git'][i], 16, 'var(--muted)')}${screens[i]}<span class="count">${group.length}</span></h3>
+ ${
+   group
+     .slice(0, 3)
+     .map(
+       (t) =>
+         `<div class="row"><span class="mono">#${t.id}</span><span class="ell grow">${esc(t.title)}</span><small>${screenInfo(t, i)}</small></div>`,
+     )
+     .join('') || '<small>暂无记录</small>'
+ }</div></button>`
+      }
+      function openMonitor(i) {
+        const tasks = records(workspace(current), i)
+        show(
+          screens[i] + ' · ' + tasks.length,
+          '<div>' +
+            (tasks
+              .map(
+                (t) =>
+                  `<button class="monitor-item" data-task="${t.id}"><span class="mono">#${t.id}</span><span class="text grow">${esc(t.title)}</span><small>${screenInfo(t, i)}</small>${icon('right', 15)}</button>`,
+              )
+              .join('') || '<div class="empty">该阶段暂无记录</div>') +
+            '</div>',
+          primary('close', '关闭'),
+        )
       }
       function night() {
         const f = factories[current],
-          tasks = workspace(current),
-          n = approves(tasks)
-        return `<div class="night"><div class="row bar">${act('home', icon('back', 14) + '工厂地图')}<span class="square">${bot(f.lead, 20)}</span><h2 class="ell">${esc(f.name)}</h2><span class="muted">工厂 · ${f.num} 位智能体</span><div class="grow"></div><span>${people[f.lead]} 主管</span><span class="mint">· ${activeCount(current)} 位工作中</span>${act('approvals', '全部工厂 · ' + approves(items) + ' 待审批', approves(items) ? 'btn amber' : 'btn green')}${act('new', icon('plus', 14) + '新建 Issue', 'btn primary')}</div>
- <div class="work"><div class="team"><div><h3>目标</h3><b class="text">${esc(f.goal)}</b></div><div><h3>记忆</h3>${rules.map((s) => '<div class="rule row">' + icon('ok', 13, '#93aa9f') + s + '</div>').join('')}</div>
- <div><h3>当前成员</h3>${Array.from({ length: f.num }, (_, j) => `<button class="member" data-role="${j}"><span class="square">${bot(colorsByRole[j] ?? j, 19)}</span><div><b>${roles[j] || '协作员 ' + (j - 6)}</b><small class="${j === 6 && n ? 'gold' : ''}">${['分派任务', '读取问题列表', 'Codex · 编写修复', 'AGY · 编写修复', '复核验收结果', '保存证据', n ? '等待你的批准' : '暂无待审批'][j] || '协助核对'}</small></div></button>`).join('')}</div></div>
- <div class="floor"><div class="board">${stages
-   .map((label, i) => {
+          tasks = workspace(current)
+        return `<div class="night"><div class="row bar"><div><h2 class="text">${esc(f.name)}</h2><p class="text muted">${esc(f.goal)}</p></div>${act('team', icon('team', 16) + '成员与规则 · ' + f.num)}</div>
+ <div class="board">${stages
+   .map((name, i) => {
      const lane = tasks.filter((t) => t.s === i)
-     return `<section class="lane ${i === 3 && n ? 'need' : ''}"><div class="row lane-head">${label}<span class="count">${lane.length}</span></div>${lane.map(card).join('') || '<div class="blank">暂无任务</div>'}</section>`
+     return `<section class="lane"><h3 class="row lane-head">${stage(i)}${name}<span class="count">${lane.length}</span></h3>${lane.map(card).join('') || '<div class="blank">暂无任务</div>'}</section>`
    })
-   .join(
-     '',
-   )}</div><div class="row">${icon('panel', 15)}<b>工作电脑</b><small>4 台模拟画面 · 点击查看</small></div><div class="pcs">${[0, 1, 2, 3].map((i) => monitor(i, tasks)).join('')}</div></div></div></div>`
+   .join('')}</div>
+ <h3 class="row floor-title">工作记录<small>本地模拟</small></h3><div class="pcs">${[0, 1, 2, 3].map((i) => monitor(i, tasks)).join('')}</div></div>`
+      }
+      const narrow = matchMedia('(max-width:960px)')
+      function drawerNav(on) {
+        document.body.classList.toggle('compact', on)
+        $('toggle').setAttribute('aria-expanded', String(narrow.matches ? on : !on))
+        const open = narrow.matches && on
+        $('content').inert = open
+        document.querySelector('header').inert = open
+        if (open) $('rail').querySelector('.close-menu')?.focus()
+        else if (narrow.matches && $('rail').contains(document.activeElement)) $('toggle').focus()
+      }
+      narrow.onchange = () => drawerNav(false)
+      function navigation() {
+        const nav = (v, ic, n) =>
+          `<button class="nav-btn ${v === view ? 'active' : ''}" ${v === view ? 'aria-current="page"' : ''} data-view="${v}">${icon(ic, 18)}${menus[v]}<span class="num ${v === 3 && n ? 'attention' : ''}">${n ?? ''}</span></button>`
+        const scroll = $('plants')?.scrollTop || 0
+        $('rail').innerHTML =
+          `<div class="brand row">${mark}goodnight<button data-act="toggle" class="icon close-menu" aria-label="关闭导航">${icon('x')}</button></div>
+ <nav>${nav(0, 'map') + nav(1, 'issue', items.length) + nav(2, 'pr', pulls(items)) + nav(3, 'approve', approves(items))}</nav>
+ <div class="nav-head row">工厂<span class="grow"></span><button class="icon" data-act="build" aria-label="新建工厂" title="新建工厂">${icon('plus', 17)}</button></div>
+ <div id="plants">${factories.map((f, i) => `<button class="nav-btn ${view === 4 && i === current ? 'active' : ''}" title="${esc(f.name)}" data-factory="${i}" ${i === current ? 'data-view="4"' : ''}>${factoryIcon(i)}<span class="ell">${esc(f.name)}</span></button>`).join('')}</div>
+ <div class="bottom"><button class="nav-btn" data-act="github">${ghMark}GitHub <span class="num">未连接</span></button>
+ <button class="nav-btn" data-act="help">${icon('help', 18)}使用说明</button></div>`
+        $('plants').scrollTop = scroll
+        $('search').disabled = $('newIssue').disabled = false
+        $('heading').innerHTML = view === 4 ? act('home', icon('back') + '工作台', 'link muted') : menus[view]
       }
       function render() {
-        const visible = items.filter(
-          (t) => matches(t) && (view !== 3 || t.s === 3) && (view !== 2 || t.prs.length),
-        )
-        const nav = (v, ic, text) =>
-          `<button class="icon ${view === v ? 'active' : ''}" title="${text}" aria-label="${text}" data-view="${v}">${icon(ic, 18)}</button>`
-        $('rail').innerHTML =
-          nav(4, 'user', '当前工厂') +
-          nav(0, 'board', '工厂地图') +
-          nav(1, 'issue', '问题列表') +
-          nav(2, 'pr', '合并请求') +
-          nav(3, 'approve', '待我审批') +
-          '<div class="grow"></div><button class="icon" data-act="build" aria-label="新建工厂" title="新建工厂">' +
-          icon('plus', 19) +
-          '</button><button class="icon" data-act="help" title="使用说明" aria-label="使用说明">' +
-          icon('help', 19) +
-          '</button>' +
-          avatar(28)
-        $('status').innerHTML =
-          '<span>交互原型 · 模拟数据</span><span class="hide-sm">仅本地 SQLite 存储，未接入执行</span><div class="grow"></div><span class="mint">· ' +
-          factories.reduce((s, _, i) => s + activeCount(i), 0) +
-          ' 位工作中</span><span class="gold">' +
-          nLabel(approves(items)) +
-          '</span>'
-        $('content').innerHTML =
-          view === 0
-            ? mapView()
-            : view === 4
-              ? night()
-              : `<div class="listpage"><div class="row bar">${act('home', icon('back', 14) + '工厂地图')}<h2>${menus[view]}</h2><div class="grow"></div>${act('new', icon('plus', 14) + '新建 Issue', 'btn primary')}</div>
- <div class="row filters">${drop('byRepo', '全部仓库', repos, repo, icon('box', 15))}${drop('byAgent', '执行器', agents, agent, icon('user', 15))}${drop('byLevel', '优先级', levels, level, icon('flag', 15))}${act('clear', '清除筛选', 'link')}</div>${table(visible)}</div>`
+        const content = $('content'),
+          previous = $('content').querySelector(':focus')?.id
+        const boardLeft = content.querySelector('.board')?.scrollLeft || 0
+        const scroll = content.scrollTop
+        navigation()
+        if (view === 0) content.innerHTML = mapView()
+        else if (view === 4) content.innerHTML = night()
+        else {
+          const visible = items.filter(
+            (t) => matches(t) && (view !== 3 || t.s === 3) && (view !== 2 || t.prs.length),
+          )
+          content.innerHTML = `<div class="listpage"><div class="row filters">
+   ${drop('byRepo', '全部仓库', repos, repo, icon('box', 15))}
+   ${drop('byAgent', '开发者', agents, agent, icon('user', 15))}
+   ${drop('byLevel', '优先级', levels, level, icon('flag', 15))}
+   ${filtered() ? act('clear', '清除筛选', 'link') : ''}</div>${table(visible)}</div>`
+        }
+        content.scrollTop = scroll
+        if (view === 4) content.querySelector('.board').scrollLeft = boardLeft
+        if (previous) $(previous)?.focus({ preventScroll: true })
       }
-
       const val = (id) => $(id)?.value.trim() || ''
       const field = (name, control) => `<label class="field">${name}${control}</label>`
       const input = (id, hint = '', value = '', limit = 120) =>
@@ -2018,36 +1995,37 @@
         modal.innerHTML = `<div class="dhead row"><span id="mTitle" class="row">${title}</span><div class="grow"></div><button class="icon" data-act="close" aria-label="关闭">${icon('x', 18)}</button></div><div class="inside">${body}</div><div id="feedback" role="alert" hidden></div>${actions ? '<div class="actions row">' + actions + '</div>' : ''}`
         if (!modal.open) modal.showModal()
         $('toast').hidden = true
-        if (cls !== 'side') modal.querySelector('input:not([type=checkbox]),textarea')?.focus()
+        const first = cls !== 'side' && modal.querySelector('input:not([type=checkbox],[type=hidden]),textarea')
+        ;(first || modal.querySelector('.dhead button')).focus({ preventScroll: true })
       }
+      let pendingName = ''
       function wizard(goal = '', ready = false) {
-        const prompt = `<div class="command row">${ready ? '<b>/poteto-mode</b>' : ''}${input('goal', '用一句话描述你想达成的目标', goal, 90)}${primary('preview', '<span aria-label="生成配置">↑</span>')}</div>`
+        const prompt = field('工厂目标', input('goal', '用一句话描述你想达成的目标', goal, 90))
         if (!ready)
           return show(
-            bot(4, 24) + '这座工厂要做什么？',
+            '新建工厂',
             prompt + '<div>' + act('preset', '试试「睡前分派问题，早上只看验证结果」', 'link') + '</div>',
-            '',
+            cancel + primary('preview', '预览配置' + icon('arrow')),
             'build',
           )
-        const cards = [
-          ['issue', '目标', esc(goal)],
-          [
-            'user',
-            '角色',
-            '<div class="row">' + colorsByRole.map((i) => bot(i, 15)).join('') + '</div>7 位智能体，各司其职',
-          ],
-          ['git', '工作流', '发现 → 修复 → 验证 → 审批 → 合并'],
-          ['check', '验收', '逐项检查，交由另一执行器复核'],
-          ['approve', '限制', '仅模拟，不推送、不自动合并'],
-          ['db', '记忆', '将任务与复核记录保存在本机 SQLite'],
+        const summary = [
+          ['目标', esc(goal)],
+          ['成员', '主管、侦察员、两位修复员、测试员、记录员、审批员'],
+          ['流程', '发现 → 修复 → 验证 → 审批 → 合并 → 复验'],
+          ['验收', 'Codex 与 AGY 分别负责开发和独立复核'],
+          ['限制', '人工审批后模拟合并，所有操作只在本机生效'],
+          ['存储', '工厂、任务和复核记录保存在本机 SQLite'],
         ]
         show(
-          bot(4, 24) + '搭建你的软件工厂',
-          prompt +
-            `<div class="steps">${cards.map(([ic, label, desc], i) => `<div class="step" style="animation-delay:${i * 0.065}s"><div class="row muted">${icon(ic)}${label}<span class="grow"></span>${icon('ok', 15, '#94dcbb')}</div><p class="text">${desc}</p></div>`).join('')}</div>` +
-            field('工厂名称', input('factoryName', '请输入名称', '新工厂 ' + (factories.length + 1), 25)),
-          '<small class="grow">本地模板预览 · 未调用模型</small>' +
-            act('prev', '上一步') +
+          '确认工厂配置',
+          field(
+            '工厂名称',
+            input('factoryName', '请输入名称', pendingName || '新工厂 ' + (factories.length + 1), 25),
+          ) +
+            `<div class="steps">${summary.map(([name, text]) => `<div class="step"><span class="muted">${name}</span><p class="text">${text}</p></div>`).join('')}</div>
+ <input type="hidden" id="goal" value="${esc(goal)}">`,
+          '<small class="grow">将按目标创建首个模拟 Issue</small>' +
+            act('prev', '修改目标') +
             primary('launch', '启动模拟工厂'),
           'build',
         )
@@ -2149,10 +2127,10 @@
           buttons = act('failed', '记录复验失败', 'btn amber') + primary('finish', '模拟复验通过')
         } else buttons = primary('close', '完成')
         show(
-          `<span class="muted">Issue #${id}</span>${stage(t.s)}${stages[t.s]}`,
-          `<h2 class="text">${esc(t.title)}</h2><div class="row wrap">${repoTag(t.r)}<span class="tag">${priority(t.p)}${levels[t.p]}</span><span class="tag ell">${esc(factories[t.factory].name)}</span>${t.s === 4 ? '<span class="tag ' + (t.final ? 'ok' : 'hold') + '">' + (t.failed ? '复验失败' : t.final ? '复验通过' : '待复验') + '</span>' : ''}</div>
+          `<span class="muted">Issue #${id}</span>${t.blocked ? icon('warn', 16, 'var(--bad)') + '已阻塞' : stage(t.s) + stages[t.s]}`,
+          `<h2 class="text">${esc(t.title)}</h2><div class="row wrap">${repoTag(t.r)}<span class="tag">${priority(t.p)}${levels[t.p]}</span><span class="tag ell" title="${esc(factories[t.factory].name)}">${esc(factories[t.factory].name)}</span>${t.s === 4 ? '<span class="tag ' + (t.final ? 'ok' : 'hold') + '">' + (t.failed ? '复验失败' : t.final ? '复验通过' : '待复验') + '</span>' : ''}</div>
  ${t.body ? '<p class="text">' + esc(t.body) + '</p>' : ''}
- <div class="fields meta">${['开发', '独立复核'].map((label, i) => '<div><small>' + label + '</small><div class="row">' + logo(t.a ^ i) + agents[t.a ^ i] + ' · 模拟</div></div>').join('')}</div>
+ <div class="fields meta">${['开发', '独立复核'].map((label, i) => '<div><small>' + label + '</small><div class="row">' + agents[t.a ^ i] + ' · 模拟</div></div>').join('')}</div>
  <div><h3>关联 PR</h3>${rows || '<small>尚未关联，提交验证前需关联 PR。</small>'}</div><div><h3>验收条件</h3>${criteria}</div>
  ${t.proof ? '<div><h3>开发验证证据</h3><p class="text">' + esc(t.proof) + '</p></div>' : ''}
  ${t.review ? '<div><h3>独立复核</h3><p class="text">' + esc(t.review) + '</p></div>' : ''}
@@ -2193,7 +2171,7 @@
             break
           }
           case 'block':
-            t.blocked = '工具被拒，退出码 0'
+            t.blocked = '工具请求被拒，需解除阻塞后重新验证'
             log('工具未完成操作', t.blocked)
             break
           case 'retry':
@@ -2201,7 +2179,8 @@
             log('解除阻塞', '上次失败记录保留，需重新验证')
             break
           case 'verify':
-            if (t.blocked || !t.prs.some((x) => x.r === t.r)) return error('请先解除阻塞并关联目标仓库的 PR')
+            if (t.blocked) return error('请先解除阻塞')
+            if (!t.prs.some((x) => x.r === t.r)) return error('请先关联' + repos[t.r] + '的 PR')
             if (!val('proof')) return error('缺少验证证据，不能提交验证')
             t.proof = val('proof')
             t.s = 2
@@ -2218,14 +2197,14 @@
           case 'pass':
             t.done = Array.from(modal.querySelectorAll('.accept'), (i) => i.checked)
             t.proof = t.proof || val('proof')
-            if (!t.done.every(Boolean) || !reason || !t.proof || !t.prs.length)
+            if (!t.done.every(Boolean) || !reason || !t.proof || !t.prs.some((x) => x.r === t.r))
               return error('请核对全部验收条件并填写证据和独立复核记录')
             t.review = reason
             t.s = 3
             log(agents[1 - t.a] + ' 复核通过', reason)
             break
           case 'merge':
-            if (!t.proof || !t.review || !t.prs.length || !t.done.every(Boolean) || t.blocked)
+            if (!t.proof || !t.review || !t.prs.some((x) => x.r === t.r) || !t.done.every(Boolean) || t.blocked)
               return error('验证材料不完整')
             t.s = 4
             log('已批准并模拟合并到 main', reason || '等待主分支复验')
@@ -2248,13 +2227,40 @@
           if (action === 'attach' && $('proof')) $('proof').value = proofDraft
         })
       }
-      function go(v) {
-        repo = agent = level = -1
-        search.value = ''
+
+      const historyByPage = new Map()
+      let searchFrom = null
+      function remember() {
+        // 临时全局搜索不能冲掉列表里已有的条件。
+        if (searchFrom !== null) return
+        historyByPage.set(view === 4 ? 'f' + current : view, {
+          q: search.value,
+          repo,
+          agent,
+          level,
+          top: $('content').scrollTop,
+          left: document.querySelector('.board')?.scrollLeft || 0,
+        })
+      }
+      function go(v, plant = current) {
+        remember()
+        searchFrom = null
+        current = plant
+        const memo = historyByPage.get(v === 4 ? 'f' + current : v)
+        repo = memo?.repo ?? -1
+        agent = memo?.agent ?? -1
+        level = memo?.level ?? -1
+        search.value = memo?.q ?? ''
         view = v
         modal.close()
         render()
-        $('content').scrollTo(0, 0)
+        $('content').scrollTop = memo?.top || 0
+        if (v === 4) document.querySelector('.board').scrollLeft = memo?.left || 0
+      }
+      function clearSearch() {
+        search.value = ''
+        if (searchFrom !== null) return go(searchFrom)
+        render()
       }
       function info(title, text) {
         show(title, '<p class="text">' + esc(text) + '</p>', primary('close', '知道了'))
@@ -2262,23 +2268,43 @@
       const nextId = () => 1 + Math.max(0, ...items.flatMap((t) => [t.id, ...t.prs.map((x) => x.n)]))
       function handle(a) {
         switch (a) {
+          case 'toggle':
+            drawerNav(!document.body.classList.contains('compact'))
+            return
+          case 'team':
+            return team()
+          case 'reload':
+            return location.reload()
+          case 'scopeAll':
+            scope = -1
+            return render()
           case 'close':
+            if ($('number')) return handle('back')
             return modal.close()
           case 'all':
+            historyByPage.delete(1)
             return go(1)
           case 'home':
             return go(0)
           case 'approvals':
             return go(3)
           case 'locate':
-            current = items.find((x) => x.id === active).factory
-            return go(4)
+            go(4, items.find((x) => x.id === active).factory)
+            const card = document.querySelector('.board [data-task="' + active + '"]')
+            card?.focus({ preventScroll: true })
+            card?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            return
           case 'back':
             openTask(active)
             $('proof').value = proofDraft
             return
           case 'clear':
-            return go(view)
+            repo = agent = level = -1
+            search.value = ''
+            searchFrom = null
+            render()
+            $('content').scrollTop = 0
+            return
           case 'github':
             return info(
               ghMark + 'GitHub 未连接',
@@ -2288,7 +2314,22 @@
           case 'help':
             return show(
               '关于软件工厂',
-              '<p>在地图选择工厂，或输入一句目标搭建新工厂。进入看板后点击问题卡片，模拟派发、关联 PR、复核、退回和审批。使用 Ctrl K 搜索。</p><div class="note">本地 SQLite 保存模拟记录。画面、统计、工作电脑和角色均为演示，没有连接 GitHub、Codex 或 AGY。关闭运行窗口即可停止服务。</div>',
+              '<p>从工作台处理阻塞、审批与复验。点击工厂进入看板，打开 Issue 就能派发任务、关联 PR、提交证据并模拟复核。按 Ctrl K 搜索，按 Esc 返回。</p><div class="note">仅在本机 SQLite 保存模拟记录。没有连接 GitHub、Codex 或 AGY。关闭运行窗口即可停止服务。</div><div><h3>参考项目</h3>' +
+                resources
+                  .map(
+                    ([name, desc], i) =>
+                      '<button class="resource" data-resource="' +
+                      i +
+                      '">' +
+                      esc(name) +
+                      '<small>' +
+                      esc(desc) +
+                      '</small>' +
+                      icon('out', 14) +
+                      '</button>',
+                  )
+                  .join('') +
+                '</div>',
               act('reset', '重置演示数据') + primary('close', '知道了'),
             )
           case 'reset':
@@ -2298,9 +2339,6 @@
               cancel + primary('confirmReset', '确认重置'),
             )
           case 'confirmReset':
-            current = 4
-            view = 0
-            search.value = ''
             return seed()
           case 'new':
             return newTask()
@@ -2310,7 +2348,14 @@
                 .split('\n')
                 .map((x) => x.trim())
                 .filter(Boolean)
-            if (!title || !checks.length) return error('请填写标题和至少一条验收条件')
+            if (!title) {
+              $('subject').focus()
+              return error('请填写 Issue 标题')
+            }
+            if (!checks.length) {
+              $('checks').focus()
+              return error('请填写至少一条验收条件')
+            }
             const t = draft(
               nextId(),
               title,
@@ -2324,6 +2369,7 @@
             return save([t, ...items], '', t.id, factories, t.factory)
           }
           case 'build':
+            pendingName = ''
             return wizard()
           case 'preset':
             return wizard('睡前分派问题，早上只看验证结果', true)
@@ -2331,6 +2377,7 @@
             if (!val('goal')) return error('请先描述目标')
             return wizard(val('goal'), true)
           case 'prev':
+            pendingName = val('factoryName')
             return wizard(val('goal'))
           case 'launch': {
             const goal = val('goal'),
@@ -2355,11 +2402,11 @@
         const b = e.target.closest('button')
         if (!b) return
         const d = b.dataset
+        if (narrow.matches && d.act !== 'toggle' && document.body.classList.contains('compact')) drawerNav(false)
         if (d.act) return handle(d.act)
         if (d.view !== undefined) return go(+d.view)
         if (d.factory !== undefined) {
-          current = +d.factory
-          return go(4)
+          return go(4, +d.factory)
         }
         if (d.task) return openTask(+d.task)
         if (d.resource !== undefined) {
@@ -2377,62 +2424,75 @@
               '">查看公开仓库 ↗</a>',
           )
         }
-        if (d.role !== undefined) {
-          const i = +d.role
-          return info(
-            bot(colorsByRole[i] ?? i, 21) + (roles[i] || '协作员'),
-            [
-              '只协调任务与交接，不修改代码。',
-              '整理 Issue 的复现步骤和优先级。',
-              '由 Codex 模拟开发，AGY 独立复核。',
-              '由 AGY 模拟开发，Codex 独立复核。',
-              '按验收条件验证用户操作和反例。',
-              '保存验证材料和复核记录。',
-              '证据不齐时阻止合并，交由你决定。',
-            ][i] || '协助独立核对测试材料。',
-          )
-        }
-        if (d.pc !== undefined) {
-          const i = +d.pc
-          show(
-            '工作电脑 · 模拟画面',
-            b.querySelector('.wallpaper').outerHTML +
-              '<div class="note">这是一张随看板更新的模拟画面，不是实时桌面。</div>',
-            act('close', '关闭') + primary(i === 3 ? 'approvals' : 'all', i === 3 ? '查看待审批' : '查看问题列表'),
-          )
-        }
+        if (d.pc !== undefined) openMonitor(+d.pc)
       })
       document.addEventListener('change', (e) => {
         const n = +e.target.value
         if (e.target.id === 'byAgent') agent = n
         else if (e.target.id === 'byRepo') repo = n
         else if (e.target.id === 'byLevel') level = n
+        else if (e.target.id === 'byFactory') scope = n
         else return
         render()
+        $('content').scrollTop = 0
       })
       document.addEventListener('keydown', (e) => {
-        if (modal.open && e.target.id === 'goal' && e.key === 'Enter' && !e.isComposing) {
-          e.preventDefault()
-          handle('preview')
+        if (e.isComposing || busy) return
+        if (modal.open) {
+          if (e.key === 'Enter' && e.target.id === 'goal') {
+            e.preventDefault()
+            handle('preview')
+          }
+          return
         }
-        if (modal.open) return
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault()
+          if (narrow.matches) drawerNav(false)
           search.focus()
           search.select()
         }
-        if (e.key === 'Escape' && search.value) {
-          search.value = ''
-          render()
+        if (e.key === 'Escape') {
+          if (narrow.matches && document.body.classList.contains('compact')) {
+            drawerNav(false)
+            $('toggle').focus()
+          } else if (search.value) {
+            e.preventDefault()
+            clearSearch()
+          }
         }
       })
       search.oninput = () => {
-        if (view === 0 || view === 4) view = 1
+        if (!search.value && searchFrom !== null) return clearSearch()
+        if (view === 0 || view === 4) {
+          const q = search.value
+          search.value = ''
+          remember()
+          searchFrom = view
+          view = 1
+          repo = agent = level = -1
+          search.value = q
+        }
         render()
+        $('content').scrollTop = 0
       }
-      $('avatar').innerHTML = avatar(42)
-      $('gh').innerHTML = ghMark + 'GitHub <span>未连接</span>'
+      modal.onclose = () => {
+        if (!modal.open && document.activeElement === document.body) {
+          const target = $('content').querySelector('[data-task="' + active + '"]') || $('content')
+          target.focus({ preventScroll: true })
+        }
+      }
+      modal.oncancel = (e) => {
+        if (busy) e.preventDefault()
+        else if ($('number')) {
+          e.preventDefault()
+          handle('back')
+        }
+      }
       $('mag').innerHTML = icon('search')
+      $('toggle').innerHTML = icon('panel', 18)
+      $('status').innerHTML = icon('db', 15) + '本地演示'
+      $('newIssue').innerHTML = icon('plus', 16) + '新建 Issue'
+      drawerNav(false)
       start()
     </script>
   </body>
