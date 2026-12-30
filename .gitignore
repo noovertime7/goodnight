@@ -1,0 +1,8 @@
+/data/
+/.smoke-*/
+/dist/
+*.exe
+*.db
+*.db-*
+*.sqlite*
+*.log

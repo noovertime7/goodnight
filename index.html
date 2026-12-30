@@ -1,0 +1,2439 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>goodnight 软件工厂 · 交互原型</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #f1f1ef;
+        --muted: #a4a4a7;
+        --line: #363638;
+        --accent: #94dcbb;
+        --gold: #edb27b;
+        --orange: #ff8738;
+        --rail: #202022;
+        --panel: #181819;
+      }
+      body {
+        margin: 0;
+        background: #0e0f0f;
+        color: var(--ink);
+        font:
+          14px/1.48 'Segoe UI',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        border-radius: 7px;
+        transition:
+          background 0.14s,
+          border-color 0.14s,
+          box-shadow 0.14s;
+      }
+      button:hover {
+        background: #ffffff10;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.44;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #93caff;
+        outline-offset: 2px;
+      }
+      svg {
+        flex: none;
+        vertical-align: middle;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(19px, 1.74vw, 28px);
+        line-height: 1.15;
+        letter-spacing: 0.1px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      small,
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .mint {
+        color: var(--accent);
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .grow {
+        flex: 1;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .mono {
+        font-family: Consolas, monospace;
+        font-size: 13px;
+      }
+      .text {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .ell {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .shell {
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: 68px minmax(0, 1fr) 30px;
+        grid-template-columns: 52px minmax(0, 1fr);
+        padding-right: 12px;
+      }
+      header {
+        grid-column: 1/-1;
+        padding: 0 12px 0 21px;
+        gap: 14px !important;
+      }
+      .lights {
+        display: inline-flex;
+        gap: 7px;
+      }
+      .lights i {
+        height: 12px;
+        width: 12px;
+        background: #fe605a;
+        border-radius: 50%;
+      }
+      .lights i:nth-child(2) {
+        background: #ffba34;
+      }
+      .lights i:nth-child(3) {
+        background: #2ac843;
+      }
+      header small {
+        font:
+          13px 'Segoe UI',
+          sans-serif;
+        display: block;
+        margin-top: 2px;
+      }
+      .search {
+        width: clamp(215px, 21vw, 320px);
+        color: #999;
+        background: #1d1e1e;
+        border: 1px solid #262627;
+        border-radius: 8px;
+        padding: 6px 10px;
+        gap: 7px;
+      }
+      .search input {
+        font-size: 13px;
+        min-width: 0;
+        flex: 1;
+        outline: none;
+        background: transparent;
+        padding: 0;
+        border: 0;
+      }
+      .search:focus-within {
+        border-color: #797980;
+      }
+      kbd {
+        font:
+          12px 'Segoe UI',
+          sans-serif;
+        color: #929297;
+      }
+      .github {
+        font-size: 15px;
+        font-weight: 600;
+        gap: 7px;
+        margin-left: 13px;
+        padding: 5px;
+      }
+      .github span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 400;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 9px 0;
+        gap: 5px;
+      }
+      .icon {
+        height: 34px;
+        width: 34px;
+        color: #a0a1a4;
+        flex: none;
+      }
+      .icon.active,
+      .icon:hover {
+        background: #2d2d30;
+        color: white;
+      }
+      #content {
+        background: var(--panel);
+        border-radius: 14px;
+        border: 1px solid #2b2b2d;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      footer {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 12px;
+        color: #8e8e91;
+        font-size: 12px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        color: #eaeaea;
+        background: #28282a;
+        font-size: 13px;
+        font-weight: 500;
+        min-height: 32px;
+        padding: 5px 11px;
+      }
+      .btn:hover {
+        background: #38383a;
+        border-color: #505052;
+      }
+      .primary {
+        background: #f4f4f2;
+        color: #171718;
+        border-color: #fff;
+        font-weight: 650;
+      }
+      .primary:hover {
+        background: #d4d4d3;
+        border-color: #ccc;
+      }
+      .amber {
+        border-color: #674c32;
+        color: var(--gold);
+        background: #2d2117;
+      }
+      .amber:hover {
+        background: #49321e;
+      }
+      .green {
+        color: var(--accent);
+        border-color: #36574c;
+        background: #1a3027;
+      }
+      .link {
+        color: #addbc8;
+        padding: 4px;
+        font-size: 13px;
+      }
+      .chip,
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 7px;
+        font-size: 12px;
+        line-height: 18px;
+        border-radius: 6px;
+        background: #ffffff0d;
+        color: #ceced1;
+        white-space: nowrap;
+      }
+      .ok {
+        color: var(--accent);
+        background: #224335;
+      }
+      .hold,
+      .bad {
+        color: var(--gold);
+        background: #473222;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--dot);
+        display: inline-block;
+      }
+      .bar {
+        height: 51px;
+        padding: 0 16px;
+        gap: 11px;
+        flex-shrink: 0;
+      }
+      .bar h2 {
+        font-size: 17px;
+      }
+      .bar b {
+        font-weight: 600;
+      }
+      .bar .btn {
+        min-height: 29px;
+      }
+      .map {
+        --gap: clamp(10px, 1.23vw, 22px);
+        min-width: 1030px;
+        min-height: 100%;
+        background-image: radial-gradient(#ffffff0b 0.85px, transparent 1px);
+        background-size: 20px 20px;
+        display: flex;
+        flex-direction: column;
+        padding: 0 19px 12px;
+      }
+      .map .bar {
+        padding: 0;
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: 1fr minmax(238px, 23%) 1fr;
+        align-items: center;
+        gap: 1.8vw;
+        min-height: 115px;
+        flex: 0.95;
+      }
+      .stats {
+        gap: clamp(15px, 3vw, 65px);
+      }
+      .stats strong {
+        display: block;
+        font-size: clamp(25px, 2.55vw, 45px);
+        line-height: 1.3;
+        letter-spacing: -0.8px;
+        font-weight: 650;
+      }
+      .stats div:first-child strong {
+        color: var(--orange);
+      }
+      .stats small {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .tile {
+        background: linear-gradient(155deg, #29292b, #232325);
+        border: 1px solid #343436;
+        box-shadow:
+          0 4px 10px #0003,
+          0 1px 2px #0003;
+        border-radius: 12px;
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        text-align: left;
+        padding: clamp(10px, 1vw, 18px);
+        gap: 9px;
+        white-space: normal;
+        min-width: 0;
+      }
+      .tile:hover {
+        background: #303032;
+        border-color: #565659;
+        box-shadow: 0 6px 20px #0004;
+      }
+      .tile b {
+        font-size: clamp(14px, 1.15vw, 18px);
+        font-weight: 600;
+      }
+      .owner {
+        padding: 11px 14px;
+        background: linear-gradient(#2d2d2f, #242426);
+        width: 100%;
+      }
+      .owner b {
+        font-size: 19px;
+      }
+      .owner .row {
+        gap: 13px;
+      }
+      .avatar {
+        border-radius: 50%;
+        border: 1.5px solid #ebf4f8;
+        flex: none;
+      }
+      .chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 115px;
+        padding-top: 10px;
+        min-width: 0;
+      }
+      .chart div {
+        flex: 1;
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 3px;
+        color: #a09d99;
+        font-size: 12px;
+      }
+      .chart i {
+        display: block;
+        min-height: 4px;
+        width: 100%;
+        border-radius: 5px;
+        background: #6a412a;
+      }
+      .chart div:last-child i {
+        background: #ff7c20;
+      }
+      .chart div:last-child {
+        color: #f6f4ef;
+      }
+      .wires {
+        position: relative;
+        height: 32px;
+        margin: 0 calc((100% - 4 * var(--gap)) * 0.1);
+      }
+      .wires:before {
+        content: '';
+        position: absolute;
+        inset: 14px 0 0;
+        border: 1px solid #464647;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+      }
+      .wires i {
+        position: absolute;
+        bottom: 0;
+        width: 1px;
+        height: 17px;
+        background: #464647;
+      }
+      .wires i:nth-child(2) {
+        height: 100%;
+      }
+      .light {
+        position: absolute;
+        border-radius: 100%;
+        width: 6px;
+        height: 6px;
+        top: 12px;
+        background: currentColor;
+        box-shadow: 0 0 12px currentColor;
+      }
+      .grid {
+        display: grid;
+        gap: var(--gap);
+        grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+      }
+      .leads {
+        flex: 1.03;
+      }
+      .factories {
+        flex: 1.52;
+      }
+      .resources {
+        flex: 0.79;
+      }
+      .leads > .tile,
+      .factories > .tile,
+      .resources > .tile {
+        justify-content: space-between;
+      }
+      .neck {
+        height: 22px;
+        flex: none;
+      }
+      .neck i {
+        margin: 0 auto;
+        width: 1px;
+        height: 100%;
+        background: #404042;
+      }
+      .square {
+        width: 39px;
+        height: 39px;
+        border-radius: 10px;
+        background: #ffffff0a;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+      }
+      .tile .sub {
+        display: block;
+        color: #aeadaf;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .tile .info {
+        font-size: 13px;
+        color: #d9d9da;
+        gap: 7px;
+      }
+      .bottomline {
+        padding-top: 8px;
+        border-top: 1px solid #ffffff21;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .bots {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        min-height: 35px;
+        align-content: flex-start;
+      }
+      .bots span {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        background: #ffffff09;
+        border-radius: 6px;
+      }
+      .lit {
+        border-color: #588f78;
+        box-shadow:
+          0 0 16px #55c69424,
+          inset 0 0 7px #68fabe0e;
+      }
+      .lit:hover {
+        border-color: #8beabf;
+      }
+      .resource {
+        background: linear-gradient(125deg, #262018, #1e1c18);
+        border-color: #393127;
+      }
+      .resource .square {
+        color: #e8c7a4;
+        background: #47372b;
+      }
+      .resource .sub {
+        color: #c7ab8d;
+      }
+      .resource:hover {
+        border-color: #816345;
+        background: #30281f;
+      }
+      .footnote {
+        padding-top: 11px;
+        font-size: 12px;
+        color: #939395;
+      }
+      .night {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        min-width: 1080px;
+      }
+      .night > .bar,
+      .listpage > .bar {
+        border-bottom: 1px solid #2c2c2f;
+      }
+      .work {
+        flex: 1;
+        display: grid;
+        grid-template-columns: clamp(198px, 17vw, 270px) minmax(0, 1fr);
+      }
+      .team {
+        border-right: 1px solid #303033;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .team h3 {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .team .member {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        text-align: left;
+        padding: 5px 4px;
+        gap: 9px;
+      }
+      .member .square,
+      .bar .square {
+        width: 29px;
+        height: 29px;
+        border-radius: 7px;
+      }
+      .member b,
+      .member small {
+        display: block;
+        line-height: 1.35;
+        font-size: 13px;
+      }
+      .member b {
+        font-weight: 600;
+      }
+      .rule {
+        font-size: 13px;
+        padding: 3px 0;
+        color: #e0e0e0;
+      }
+      .floor {
+        display: flex;
+        flex-direction: column;
+        padding: 12px 13px;
+        gap: 10px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
+        min-height: 306px;
+        flex: 1;
+      }
+      .lane {
+        padding: 0 6px 8px;
+        background: #1e1e20;
+        border: 1px solid #2d2d30;
+        border-radius: 10px;
+        min-width: 0;
+      }
+      .lane-head {
+        padding: 0 5px;
+        gap: 7px;
+        height: 41px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .lane-head .count {
+        font-size: 13px;
+        font-weight: 400;
+        color: #949496;
+        margin-left: auto;
+      }
+      .need {
+        background: linear-gradient(#302319, #241b14);
+        border-color: #755034;
+        color: var(--gold);
+      }
+      .card {
+        width: 100%;
+        display: block;
+        border: 1px solid #37373a;
+        border-radius: 9px;
+        margin-bottom: 8px;
+        padding: 10px;
+        background: #29292c;
+        text-align: left;
+        white-space: normal;
+        box-shadow: 0 3px 6px #0002;
+        transition: transform 0.14s;
+      }
+      .card:hover {
+        background: #323235;
+        transform: translateY(-2px);
+        border-color: #606064;
+      }
+      .need .card {
+        background: #3a2a1e;
+        border-color: #835735;
+      }
+      .title {
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .by {
+        margin: 8px 0;
+        color: #d2d2d3;
+        font-size: 12px;
+        gap: 5px;
+      }
+      .by .mono {
+        color: #aaabae;
+        margin-left: auto;
+      }
+      .meter {
+        margin-top: 7px;
+        background: #424246;
+        height: 3px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: #f2c64c;
+        border-radius: 6px;
+      }
+      .blank {
+        padding: 19px 0;
+        border: 1px dashed #36363a;
+        text-align: center;
+        border-radius: 9px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .pcs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .monitor {
+        display: block;
+        text-align: left;
+        width: 100%;
+        min-width: 0;
+        padding: 0 0 4px;
+      }
+      .wallpaper {
+        background:
+          linear-gradient(140deg, #0d153b99, #2a175a90),
+          radial-gradient(ellipse at 40% 190%, #141330 49%, #91639d 50%, #543c8c 68%, #1a2764 69%, #050824 84%);
+        padding: 11px;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .screen {
+        height: clamp(135px, 18vh, 205px);
+        border-radius: 8px;
+        background: #111217;
+        border: 1px solid #ffffff17;
+        overflow: hidden;
+        font-size: 12px;
+        color: #dddddf;
+        padding: 8px 9px;
+        line-height: 1.65;
+      }
+      .screen .lights {
+        gap: 4px;
+      }
+      .screen .lights i {
+        width: 6px;
+        height: 6px;
+      }
+      .screen .row {
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .monitor > .row {
+        margin-top: 7px;
+        font-size: 12px;
+        gap: 6px;
+      }
+      .faux {
+        background: #2c2d32;
+        border-radius: 8px;
+        color: #e6e6e7;
+        padding: 6px 9px;
+        white-space: normal;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .reply {
+        margin: 6px 0 0 auto;
+        background: #375fba;
+        width: fit-content;
+      }
+      .listpage {
+        min-width: 800px;
+      }
+      .filters {
+        padding: 15px;
+        flex-wrap: wrap;
+      }
+      .drop {
+        position: relative;
+        gap: 6px;
+        font-size: 13px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        height: 34px;
+        color: #eee;
+      }
+      .drop select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .drop:focus-within {
+        outline: 2px solid #aba0f4;
+      }
+      .chosen {
+        background: #234135;
+        color: var(--accent);
+      }
+      .empty {
+        padding: 80px 12px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--muted);
+      }
+      .table {
+        border-block: 1px solid var(--line);
+      }
+      .tr {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 90px minmax(175px, 1fr) 100px 100px 88px 75px;
+        gap: 14px;
+        align-items: center;
+        text-align: left;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        font-size: 13px;
+      }
+      .tr:last-child {
+        border: 0;
+      }
+      .th {
+        background: #212124;
+        color: var(--muted);
+        font-size: 12px;
+        padding-block: 11px;
+      }
+      .tr .text {
+        font-weight: 550;
+        white-space: normal;
+      }
+      .tr small {
+        display: block;
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      .checks {
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--muted);
+      }
+      .full {
+        color: var(--accent);
+      }
+      dialog {
+        padding: 0;
+        border: none;
+        color: var(--ink);
+        width: 530px;
+        max-width: calc(100vw - 28px);
+        border-radius: 16px;
+        box-shadow: 0 24px 80px #1b18352b;
+        max-height: 92dvh;
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      dialog.side {
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0 0 0 auto;
+        max-width: 100vw;
+        width: 550px;
+        border-radius: 0;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+        animation: appear 0.15s ease-out;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0.5;
+          transform: translateY(4px);
+        }
+      }
+      .dhead,
+      .actions {
+        padding: 16px 24px;
+        flex-shrink: 0;
+      }
+      .dhead {
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+      }
+      .actions {
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .actions .btn {
+        min-height: 36px;
+      }
+      .inside {
+        overflow: auto;
+        padding: 21px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+      }
+      .inside > * {
+        flex: none;
+      }
+      .inside p {
+        line-height: 1.75;
+        font-size: 13px;
+        color: #c8c8cb;
+      }
+      .inside h3 {
+        margin-bottom: 8px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-weight: 550;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .field input,
+      .field textarea,
+      .field select {
+        font-weight: 400;
+        padding: 9px 11px;
+        border: 1px solid #404043;
+        border-radius: 8px;
+        min-width: 0;
+        width: 100%;
+        background: #141416;
+        font-size: 14px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 68px;
+      }
+      .field input:focus,
+      .field textarea:focus,
+      .field select:focus {
+        border-color: #9380ee;
+        outline: 2px solid #514c7e;
+      }
+      .note {
+        font-size: 12px;
+        line-height: 1.7;
+        color: #a8dbc4;
+        background: #2b3130;
+        border-radius: 8px;
+        padding: 11px 13px;
+      }
+      .note.warn {
+        color: #ffb982;
+        background: #412e20;
+      }
+      .meta {
+        border: 1px solid var(--line);
+        padding: 14px;
+        border-radius: 10px;
+        gap: 14px;
+      }
+      .meta small {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .meta .row {
+        font-size: 13px;
+        font-weight: 550;
+        gap: 6px;
+      }
+      .criterion {
+        padding: 6px 0;
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        font-size: 13px;
+      }
+      input[type='checkbox'] {
+        accent-color: var(--violet);
+        height: 15px;
+        width: 15px;
+        margin: 3px 0;
+        flex: none;
+      }
+      .record {
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        margin-top: 8px;
+      }
+      .record small {
+        display: block;
+        margin-top: 4px;
+      }
+      .log {
+        border-left: 1px solid var(--line);
+        margin: 0 6px;
+        padding: 0 0 15px 17px;
+        font-size: 13px;
+        position: relative;
+      }
+      .log:before {
+        position: absolute;
+        content: '';
+        width: 7px;
+        height: 7px;
+        left: -4px;
+        top: 7px;
+        background: #b4abdf;
+        box-shadow: 0 0 0 3px white;
+        border-radius: 50%;
+      }
+      .log:last-child {
+        border-color: transparent;
+        padding-bottom: 0;
+      }
+      .log p {
+        margin-top: 4px;
+      }
+      .log small {
+        margin-left: 9px;
+        font-weight: 400;
+      }
+      #toast {
+        position: fixed;
+        z-index: 10;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 13px;
+        color: white;
+        background: #26263e;
+        box-shadow: 0 5px 15px #25243f20;
+        padding: 10px 18px;
+        border-radius: 10px;
+        pointer-events: none;
+      }
+      #feedback {
+        padding: 8px 24px;
+        color: #ffc29f;
+        background: #502c20;
+        font-size: 13px;
+      }
+
+      dialog {
+        background: #212123;
+        border: 1px solid #3a3a3b;
+      }
+      .build {
+        width: 720px;
+        padding: 5px;
+      }
+      .build .dhead {
+        font-size: 17px;
+        border: 0;
+        padding-bottom: 0;
+      }
+      .build .actions {
+        border: 0;
+        padding-top: 0;
+      }
+      .command {
+        background: #121214;
+        border: 1px solid #3b3b3c;
+        border-radius: 10px;
+        padding: 8px 9px 8px 15px;
+      }
+      .command input {
+        background: none;
+        border: 0;
+        outline: none;
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+      }
+      .command:focus-within {
+        border-color: #777;
+      }
+      .command b {
+        color: var(--gold);
+        font-weight: 500;
+      }
+      .command .btn {
+        padding: 4px 8px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .step {
+        min-height: 122px;
+        padding: 13px;
+        background: #29292b;
+        border: 1px solid #3b3b3d;
+        border-radius: 11px;
+        animation: appear 0.25s;
+      }
+      .step .row {
+        margin-bottom: 10px;
+      }
+      .step p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #eee;
+      }
+      .step svg {
+        flex: none;
+      }
+      @media (max-height: 810px) {
+        .shell {
+          grid-template-rows: 57px minmax(0, 1fr) 25px;
+        }
+        .tile {
+          padding: 10px;
+          gap: 6px;
+        }
+        .bar {
+          height: 44px;
+        }
+        .summary {
+          min-height: 101px;
+        }
+        .chart {
+          height: 98px;
+        }
+        .neck {
+          height: 17px;
+        }
+        .wires {
+          height: 27px;
+        }
+        .wires:before {
+          top: 10px;
+        }
+        .light {
+          top: 8px;
+        }
+        .bots {
+          min-height: 28px;
+        }
+        .footnote {
+          padding-top: 6px;
+        }
+        .team {
+          gap: 9px;
+        }
+        .team .member {
+          padding: 3px;
+        }
+        .floor {
+          gap: 7px;
+        }
+        .screen {
+          height: 141px;
+        }
+      }
+      @media (max-width: 850px) {
+        header {
+          padding: 0 6px;
+          gap: 7px !important;
+        }
+        .shell {
+          grid-template-columns: 42px minmax(0, 1fr);
+          grid-template-rows: 60px minmax(0, 1fr) 32px;
+          padding-right: 5px;
+        }
+        header .lights,
+        header small,
+        header .github span,
+        kbd,
+        .hide-sm {
+          display: none;
+        }
+        .github {
+          font-size: 0;
+          margin: 0;
+          gap: 0;
+        }
+        .search {
+          width: 110px;
+          padding: 4px;
+        }
+        header h1 {
+          font-size: 16px;
+        }
+        .search input {
+          font-size: 11px;
+        }
+        footer {
+          font-size: 11px;
+          padding: 0 4px;
+          gap: 6px;
+        }
+        .fields,
+        .steps {
+          grid-template-columns: 1fr 1fr;
+        }
+        .inside,
+        .dhead,
+        .actions {
+          padding: 14px;
+        }
+        .actions .btn {
+          padding: 5px 8px;
+        }
+        .build .inside {
+          gap: 10px;
+        }
+        .step {
+          padding: 9px;
+          min-height: 90px;
+        }
+        .step p {
+          font-size: 12px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font-family: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
+        text-rendering: geometricPrecision;
+      }
+      .tile,
+      .card {
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .tile:hover {
+        transform: translateY(-2px);
+      }
+      .tile:active,
+      .card:active {
+        transform: translateY(0);
+      }
+      .side[open] {
+        animation: drawer 0.19s cubic-bezier(0.18, 0.8, 0.36, 1);
+      }
+      dialog[open]::backdrop {
+        animation: veil 0.15s ease-out;
+      }
+      @keyframes drawer {
+        from {
+          transform: translateX(28px);
+          opacity: 0.35;
+        }
+      }
+      @keyframes veil {
+        from {
+          opacity: 0;
+        }
+      }
+      .steps .step {
+        animation-fill-mode: both;
+      }
+      .team,
+      .actions,
+      .lane {
+        overflow-wrap: anywhere;
+      }
+      .screen .row > span {
+        flex: none;
+      }
+      .night .bar h2 {
+        max-width: 25vw;
+      }
+      .inside .record {
+        overflow-wrap: anywhere;
+      }
+      .bar .btn,
+      .dhead .icon,
+      .actions .btn {
+        flex-shrink: 0;
+      }
+      @media (max-width: 920px) {
+        .night {
+          min-width: 0;
+        }
+        .night > .bar {
+          flex-wrap: wrap;
+          height: auto;
+          padding: 10px;
+          gap: 7px;
+        }
+        .night > .bar > span:not(.square) {
+          display: none;
+        }
+        .night .bar h2 {
+          max-width: 34vw;
+        }
+        .work {
+          display: flex;
+          flex-direction: column;
+        }
+        .floor {
+          order: -1;
+          min-width: 0;
+          padding: 10px;
+        }
+        .board {
+          grid-template-columns: repeat(5, minmax(178px, 1fr));
+          overflow: auto;
+          scroll-snap-type: x proximity;
+        }
+        .lane {
+          scroll-snap-align: start;
+        }
+        .pcs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .team {
+          border-top: 1px solid var(--line);
+          border-right: 0;
+        }
+        .team > div:last-child {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .team > div:last-child h3 {
+          grid-column: 1/-1;
+        }
+        .map {
+          padding: 0 12px;
+        }
+        .map .bar {
+          position: sticky;
+          left: 12px;
+          width: calc(100vw - 80px);
+          min-height: 50px;
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+        .map .bar .muted {
+          display: none;
+        }
+      }
+      @media (max-width: 550px) {
+        .night .bar h2 {
+          max-width: 32vw;
+        }
+        .bar .btn {
+          font-size: 12px;
+          padding: 4px 7px;
+        }
+        .board {
+          grid-template-columns: repeat(5, minmax(73vw, 1fr));
+        }
+        .night .bar .square {
+          display: none;
+        }
+        .pcs {
+          display: flex;
+          overflow: auto;
+          scroll-snap-type: x proximity;
+        }
+        .monitor {
+          flex: 0 0 100%;
+          scroll-snap-align: start;
+        }
+        .team > div:last-child {
+          grid-template-columns: 1fr;
+        }
+        .team .member {
+          white-space: normal;
+        }
+        .fields,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .screen {
+          height: 148px;
+        }
+        header h1 {
+          white-space: nowrap;
+          font-size: 14px;
+        }
+        header .avatar {
+          width: 27px;
+          height: 27px;
+        }
+        header {
+          gap: 5px !important;
+        }
+        .listpage {
+          min-width: 0;
+        }
+        .listpage .bar {
+          padding: 8px;
+          gap: 6px;
+          height: auto;
+          flex-wrap: wrap;
+        }
+        .listpage .bar h2 {
+          font-size: 13px;
+        }
+        .tr {
+          display: flex;
+          flex-wrap: wrap;
+          padding: 11px;
+        }
+        .tr .text {
+          flex: 1;
+          min-width: 60%;
+        }
+        .th {
+          display: none;
+        }
+        .monitor > .row {
+          flex-wrap: wrap;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after,
+        *::backdrop {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="row">
+        <span class="lights"><i></i><i></i><i></i></span><span id="avatar"></span>
+        <div>
+          <h1>goodnight 软件工厂</h1>
+          <small>@local</small>
+        </div>
+        <div class="grow"></div>
+        <label class="row search"
+          ><span id="mag"></span
+          ><input type="search" id="search" aria-label="搜索任务" placeholder="搜索 Issue 或 PR" /><kbd
+            >Ctrl K</kbd
+          ></label
+        ><button class="github" data-act="github" id="gh"></button>
+      </header>
+      <aside id="rail"></aside>
+      <main id="content"></main>
+      <footer id="status"></footer>
+    </div>
+    <dialog id="modal" aria-labelledby="mTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const glyph = {
+        board: 'M3 4h18v16H3zM9 4v16M15 4v16',
+        list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+        issue: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+        pr: 'M5 8v8M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 16v-6q0-5-5-5h-2m3-3-3 3 3 3',
+        approve: 'M5 4h4m6 0h4a1 1 0 0 1 1 1v16H4V5a1 1 0 0 1 1-1M9 2h6v4H9zM8 13l3 3 5-6',
+        search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
+        panel: 'M3 4h18v16H3zM9 4v16',
+        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.01',
+        box: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+        user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
+        down: 'm6 9 6 6 6-6',
+        plus: 'M12 5v14M5 12h14',
+        x: 'M6 6l12 12M18 6 6 18',
+        ok: 'm5 12 4 4L19 6',
+        check: 'M20 12v8H4V4h12M8 11l4 4L22 4',
+        warn: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v6M12 17h.01',
+        db: 'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0',
+        git: 'M6 3v12M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 9c0 7-9 4-9 9',
+        arrow: 'M4 12h15m-6-6 6 6-6 6',
+        back: 'M20 12H5m6-6-6 6 6 6',
+        flag: 'M5 22V4q4-3 9 0 3 2 6-1v11q-4 2-7 0-5-3-8 0',
+        clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+        play: 'M6 4v16l13-8z',
+        refresh: 'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6',
+      }
+      const icon = (name, size = 16, color = 'currentColor') =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[name]}"/></svg>`
+      const esc = (s) =>
+        String(s ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+      const agents = ['Codex', 'AGY'],
+        stages = ['已发现', '修复中', '验证中', '待我审批', '已合并'],
+        levels = ['高优先级', '中优先级', '低优先级']
+      const repos = ['网页端', '服务端', '桌面端', '工具库', '移动端'],
+        codes = ['web', 'api', 'desktop', 'toolkit', 'mobile']
+      const colors = [
+        ['#4d6cdd', '#eef3ff'],
+        ['#8553c6', '#f4edff'],
+        ['#17806e', '#e5f7f3'],
+        ['#b66d22', '#fff1dd'],
+        ['#c34b81', '#fcebf4'],
+      ]
+      const menus = ['工厂地图', '问题 · Issues', '合并请求 · PR', '待我审批']
+      const stage = (i) =>
+        `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="${['#9095a9', '#6657dc', '#d7911a', '#3382e0', '#149e78'][i]}" fill="${['none', '#f1edff', '#fff6e3', '#eaf4ff', '#149e78'][i]}" stroke-width="1.65" ${i ? '' : 'stroke-dasharray="2.5 1.6"'}/>${['', '<path fill="#6851d7" d="M8 3.8a4.2 4.2 0 0 1 0 8.4z"/>', '<circle cx="8" cy="8" r="3" fill="#d7911a"/>', '<path d="M8 4v4l2.6 1.7" stroke="#3382e0" stroke-width="1.5" fill="none"/>', '<path d="m4.6 8 2.2 2.1 4.4-4.4" stroke="white" stroke-width="1.6" fill="none"/>'][i]}</svg>`
+      function logo(a, size = 17) {
+        const path =
+          a === 0
+            ? '<rect width="24" height="24" rx="7" fill="#232635"/><path d="m5.5 8 4.5 4-4.5 4m7-1h6" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>'
+            : '<path d="M2 19Q7 18 10 7q2-6 4 0 3 11 8 12" stroke="#397df7" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 7q3 11 8 12" stroke="#ec5562" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M2 19q3-1 5-5" stroke="#00ae86" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 16q2 2 4 3" stroke="#ffb129" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24">${path}</svg>`
+      }
+      const dot = (i) => `<i class="dot" style="--dot:${colors[i][0]}"></i>`
+      const repoTag = (i) =>
+        `<span class="tag repo" style="--rc:${colors[i][0]};--rb:${colors[i][1]}" title="${codes[i]}">${dot(i)}${repos[i]}</span>`
+      const priority = (i) =>
+        `<svg width="15" height="15" viewBox="0 0 16 16" role="img" aria-label="${levels[i]}"><title>${levels[i]}</title>${[0, 1, 2].map((j) => `<rect x="${1 + j * 5}" y="${10 - 3 * j}" width="3" height="${4 + 3 * j}" rx="1" fill="${j + i < 3 ? ['#e66655', '#e4a43b', '#8a97af'][i] : '#dfe1e9'}"/>`).join('')}</svg>`
+      const time = () =>
+        new Date().toLocaleString('zh-CN', {
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        })
+      function examples() {
+        return [
+          [
+            128,
+            0,
+            0,
+            0,
+            0,
+            '4K 屏幕下头像模糊',
+            '高分辨率屏幕上，头像边缘出现锯齿。',
+            ['覆盖两种缩放比例', '对比头像清晰度'],
+          ],
+          [
+            127,
+            0,
+            0,
+            1,
+            1,
+            '搜索后丢失筛选条件',
+            '搜索结果返回列表后保留上一次筛选。',
+            ['切换后保留筛选', '重置后显示全部'],
+          ],
+          [126, 1, 2, 0, 0, '粘贴时丢失换行', '多行文本粘贴进编辑器后变成一行。', ['保留空行', '中英文混排正确']],
+          [
+            125,
+            1,
+            3,
+            1,
+            1,
+            '预览器读不到样例文件',
+            '进程返回 0，但工具审批失败，未读到输入。',
+            ['读取样例文件', '比对预期内容'],
+            228,
+          ],
+          [
+            124,
+            2,
+            4,
+            0,
+            0,
+            '同一链接打开两次',
+            '单次点击打开了两个窗口。',
+            ['只打开一个窗口', '连续点击不重复跳转', '外部链接可打开'],
+            227,
+          ],
+          [
+            123,
+            2,
+            0,
+            2,
+            1,
+            '其他标签页意外退出',
+            '刷新单个标签页不应影响同一浏览器中的其他标签页。',
+            ['刷新后会话保留', '主动退出能同步'],
+            226,
+          ],
+          [
+            122,
+            3,
+            1,
+            0,
+            1,
+            'Safari 登录循环',
+            '使用 Safari 登录成功后，页面又跳回登录。',
+            ['首次登录成功', '刷新后会话保留', '退出后权限收回'],
+            225,
+          ],
+          [121, 4, 2, 1, 0, '刷新后草稿丢失', '编辑器刷新后需要保留未提交的文本。', ['保留标题', '保留正文'], 224],
+          [120, 4, 0, 2, 1, '优化发送失败提示', '展示具体原因并允许重试。', ['可展开详情', '提示可复制'], 223],
+        ].map(([id, s, r, p, a, title, body, checks, pr]) => {
+          const done = s >= 3 ? checks.length : s === 2 ? 1 : 0
+          const t = {
+            factory: 4,
+            id,
+            s,
+            r,
+            p,
+            a,
+            title,
+            body,
+            checks,
+            done: checks.map((_, j) => j < done),
+            prs: pr ? [{ r, n: pr }] : [],
+            log: [],
+            final: s === 4 && id === 120,
+            blocked: id === 125 ? '工具被拒，退出码 0' : '',
+            proof: '',
+            review: '',
+          }
+          t.log.push({ at: '示例', label: '登记 Issue', text: codes[r] })
+          if (s)
+            t.log.unshift({ at: '示例', label: agents[a] + ' 接手开发', text: '独立工作树 · desk/issue-' + id })
+          if (pr) t.log.unshift({ at: '示例', label: '关联 PR #' + pr, text: t.title })
+          if (t.blocked)
+            t.log.unshift({
+              at: '示例',
+              label: '执行受阻',
+              text: '进程返回 0，但未读到样例文件。请解决权限问题后重新验证。',
+            })
+          if (s >= 3) {
+            t.proof = {
+              122: '模拟回放覆盖登录、刷新和退出三个场景，已附会话状态记录。',
+              121: '模拟刷新后标题和正文都与原文一致。',
+              120: '已模拟展开、复制及重试，共 3 项。',
+            }[id]
+            t.review = {
+              122: '复核 Safari 正常及隐私窗口，登录后没有重复跳转。',
+              121: '已对比重载前后的草稿内容。',
+              120: '复核中文和英文报错，详情均可展开。',
+            }[id]
+            t.log.unshift({ at: '示例', label: agents[1 - a] + ' 复核通过', text: t.review })
+          }
+          if (s === 4) t.log.unshift({ at: '示例', label: '模拟合并', text: '目标分支 main' })
+          if (t.final) t.log.unshift({ at: '示例', label: '主分支复验通过', text: '重复操作后结果一致。' })
+          return t
+        })
+      }
+      let factories = [],
+        current = 4,
+        items = [],
+        rev = 0,
+        view = 0,
+        repo = -1,
+        agent = -1,
+        level = -1,
+        active = null,
+        busy = false,
+        timer
+      const modal = $('modal'),
+        search = $('search')
+      const options = (values, v) =>
+        values.map((label, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${label}</option>`).join('')
+      const act = (action, label, cls = 'btn') => `<button class="${cls}" data-act="${action}">${label}</button>`
+      const call = (method = 'GET', body) =>
+        fetch('/board', { method, headers: { 'X-Desk': 'demo', 'Content-Type': 'application/json' }, body })
+      function toast(msg) {
+        clearTimeout(timer)
+        $('toast').textContent = msg
+        $('toast').hidden = false
+        timer = setTimeout(() => ($('toast').hidden = true), 3200)
+      }
+      function error(msg) {
+        if (modal.open) {
+          $('feedback').textContent = msg
+          $('feedback').hidden = false
+        } else if (msg) toast(msg)
+      }
+      async function save(next, msg, inspect, teams = factories, enter) {
+        if (busy) return
+        busy = true
+        try {
+          const res = await call('PUT', JSON.stringify({ rev, state: { items: next, factories: teams } }))
+          if (!res.ok) return error(await res.text())
+          rev++
+          items = next
+          factories = teams
+          if (enter !== undefined) {
+            current = enter
+            view = 4
+            search.value = ''
+            $('content').scrollTo(0, 0)
+          }
+          if (inspect && modal.classList.contains('side')) {
+            render()
+            openTask(inspect)
+            return
+          }
+          modal.close()
+          render()
+          if (inspect) openTask(inspect)
+          else if (msg) toast(msg)
+        } catch {
+          error('本机工作台已断开，修改未保存。请检查运行窗口。')
+        } finally {
+          busy = false
+        }
+      }
+      async function start() {
+        try {
+          const res = await call()
+          if (!res.ok) throw Error()
+          const data = await res.json()
+          rev = data.rev
+          if (!data.state) await seed()
+          else {
+            items = data.state.items
+            factories = data.state.factories
+            render()
+          }
+        } catch {
+          $('content').innerHTML = '<div class="empty">未连接到本机 SQLite。请双击 goodnight.exe 打开原型。</div>'
+        }
+      }
+      function drop(id, placeholder, names, value, image) {
+        return `<label class="row drop ${value < 0 ? '' : 'chosen'}">${image}${names[value] || placeholder}${icon('down', 13)}<select aria-label="${placeholder}" id="${id}"><option value="-1">${placeholder}</option>${options(names, value)}</select></label>`
+      }
+      function matches(t, prs = t.prs) {
+        const q = search.value.trim().toLowerCase()
+        return (
+          (repo < 0 || repo === t.r || t.prs.some((x) => x.r === repo)) &&
+          (agent < 0 || agent === t.a) &&
+          (level < 0 || level === t.p) &&
+          [
+            t.title,
+            t.body,
+            agents[t.a],
+            repos[t.r],
+            codes[t.r],
+            '#' + t.id,
+            ...prs.flatMap((x) => ['#' + x.n, codes[x.r], repos[x.r]]),
+          ].some((v) => v.toLowerCase().includes(q))
+        )
+      }
+      const count = (t) => t.done.filter(Boolean).length
+      const checkTag = (t) =>
+        `<span class="checks ${count(t) === t.checks.length ? 'full' : ''}" title="验收项">${icon('check', 14)}${count(t)}/${t.checks.length}</span>`
+      function table(tasks) {
+        const pr = view === 2
+        const rows = tasks.flatMap((t) =>
+          pr ? t.prs.filter((x) => (repo < 0 || repo === x.r) && matches(t, [x])).map((x) => [t, x]) : [[t, null]],
+        )
+        if (!rows.length)
+          return '<div class="empty">' + icon('issue', 32) + '没有匹配的记录' + act('clear', '清除筛选') + '</div>'
+        return `<div class="table"><div class="tr th">${[pr ? 'PR' : 'Issue', '标题', '仓库', '阶段', '开发者', '验收项'].map((x) => '<span>' + x + '</span>').join('')}</div>${rows.map(([t, x]) => `<button data-task="${t.id}" class="tr"><span class="row mono">${icon(pr ? 'pr' : 'issue', 15)}#${x ? x.n : t.id}</span><div class="text">${esc(t.title)}${x ? '<small>Issue #' + t.id + ' · main</small>' : ''}</div><span>${repoTag(x ? x.r : t.r)}</span><span class="row">${stage(t.s)}${t.blocked ? '已阻塞' : stages[t.s]}</span><span class="row">${logo(t.a)}${agents[t.a]}</span>${checkTag(t)}</button>`).join('')}</div>`
+      }
+
+      const people = ['Daifuku', 'Crumb', 'Matcha', 'Gyoza', 'Katsu']
+      const purposes = ['倾听用户反馈', '清理冗余代码', '负责分工，不写代码', '检查验收证据', '负责夜间任务']
+      const names = ['用户反馈', '代码巡检', '开发工厂', '验证实验室', '夜班工厂']
+      const jobs = ['归纳用户反馈', '检查重复逻辑', '分配开发任务', '复核测试证据', '分派待修问题']
+      const palette = [
+        '#378bfc',
+        '#f7872d',
+        '#23bb86',
+        '#ffb224',
+        '#9c6aff',
+        '#f155a2',
+        '#56bcec',
+        '#1fbba5',
+        '#ed6964',
+        '#85c649',
+        '#ac856d',
+      ]
+      const roles = ['主管', '侦察员', '修复员 1', '修复员 2', '应用测试员', '记录员', '审批员']
+      const colorsByRole = [4, 0, 3, 5, 1, 7, 6]
+      const rules = ['提交的记录保存在本地', '登录相关改动等你批准', '同仓同问题只提一个 PR', '缺少证据不能合并']
+      const resources = [
+        ['poteto/how', '先理解，再修改'],
+        ['poteto/brainmaxxing', '让经验留在项目里'],
+        ['cursor/plugins', 'pstack 工程技能集'],
+        ['poteto/verification-skill-example', '应用功能与验证示例'],
+        ['poteto/noodle', '用技能编排智能体'],
+      ]
+      const ghMark = `<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.5 21.4c.6.2.8-.2.8-.6v-2.1c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.5 1.2 3.2.9.1-.7.4-1.2.8-1.5-2.5-.3-5.1-1.3-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-3 0 0 .9-.3 3.1 1.1a11 11 0 0 1 5.5 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.6.2 2.7.1 3 .7.8 1.1 1.8 1.1 3 0 4.2-2.6 5.2-5.1 5.5.4.4.8 1.1.8 2.1v3c0 .4.2.8.8.6A11 11 0 0 0 12 1Z"/></svg>`
+      function avatar(size) {
+        return `<svg class="avatar" width="${size}" height="${size}" viewBox="0 0 64 64"><rect width="64" height="64" fill="#cee8ff"/><path d="M4 64Q0 54 11 43C3 2 50-15 55 26Q55 39 62 52L60 64" fill="#302a2e"/><path d="M17 64Q19 44 31 44Q49 45 52 64" fill="#c93839"/><ellipse cx="31" cy="29" rx="20" ry="21" fill="#ffe3c9"/><path d="M10 32C1 5 42-11 53 21L52 39Q39 20 33 13L33 22 26 14 26 22 20 16Z" fill="#3e3435"/><g fill="none" stroke="#574449" stroke-width="1.6"><circle cx="22" cy="31" r="7.5"/><circle cx="40" cy="31" r="7.5"/><path d="M29 31h4m-15 1q4-5 8 0m10 0q4-5 8 0"/></g><path d="M27 39q4 9 9 0" fill="#b84841"/><path d="M9 61l4-14 15 3-5 14" fill="#f6cc63"/></svg>`
+      }
+      function bot(i, size = 17) {
+        const shape = [
+          'M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22',
+          'M2 12 9 3Q12-1 15 3L22 12Q26 22 12 22T2 12',
+          'M5 9Q5 1 12 1T19 9Q25 9 23 16L17 22H7L1 16Q-1 9 5 9',
+          'M12 1 23 6V18L12 23 1 18V6Z',
+          'M1 14Q1 10 12 1 23 10 23 14T12 23 1 14',
+          'M1 18 9 4Q12-1 15 4L23 18Q25 23 12 22T1 18',
+        ]
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${shape[i % 6]}" fill="${palette[i % 11]}"/><g fill="white"><rect x="8" y="9.5" width="3" height="6.5" rx="1.5"/><rect x="13.5" y="9.5" width="3" height="6.5" rx="1.5"/></g></svg>`
+      }
+      function seed() {
+        const fs = names.map((name, i) => ({
+          name,
+          lead: i,
+          num: [8, 6, 9, 10, 7][i],
+          goal: [
+            '把反馈变成可复现的问题',
+            '清理过期实现，避免再次引入',
+            '按需求推进功能开发',
+            '每一项修改都能独立验证',
+            '一觉醒来，看到修好的问题和验证证据。',
+          ][i],
+        }))
+        const all = examples()
+        ;[
+          '导出按钮在窄屏下被遮挡',
+          '移除重复的计时器逻辑',
+          '增加消息草稿自动保存',
+          '验证慢网下的重试行为',
+        ].forEach((title, i) => {
+          const t = structuredClone(all[0])
+          Object.assign(t, {
+            factory: i,
+            id: 101 + i,
+            title,
+            body: fs[i].goal,
+            r: i,
+            a: i % 2,
+            checks: ['核实复现步骤', '记录验证结果'],
+            log: [{ at: '示例', label: '登记 Issue', text: title }],
+          })
+          all.push(t)
+        })
+        return save(all, '', null, fs)
+      }
+      const workspace = (i) => items.filter((t) => t.factory === i)
+      const approves = (tasks) => tasks.filter((t) => t.s === 3).length
+      const total = () => factories.reduce((n, f) => n + f.num, 0)
+      const activeCount = (i) => Math.max(0, factories[i].num - 1 - approves(workspace(i)))
+      const tileButton = (i, body, cls = '') => `<button data-factory="${i}" class="tile ${cls}">${body}</button>`
+      function mapView() {
+        const count = approves(items),
+          included = factories.map((f, i) => i)
+        const heads = included
+          .map((i) => {
+            const f = factories[i],
+              k = f.lead,
+              a = approves(workspace(i))
+            return tileButton(
+              i,
+              `<div class="row"><span class="square">${bot(k, 27)}</span><div><b>${people[k]}</b><span class="sub">${purposes[k]}</span></div></div>
+ <div class="row info">${bot((k + 6) % 11, 15)}${bot((k + 7) % 11, 15)} ${f.num} 位智能体<span class="grow"></span><span class="mint">· ${activeCount(i)}</span>${a ? '<span class="gold">· ' + a + '</span>' : ''}</div>
+ <div class="bottomline row muted">${bot((k + 6) % 11, 14)}${jobs[k]}</div>`,
+            )
+          })
+          .join('')
+        const plants = included
+          .map((i) => {
+            const f = factories[i],
+              k = f.lead,
+              tasks = workspace(i),
+              n = approves(tasks)
+            return tileButton(
+              i,
+              `<div class="row"><span class="square">${icon('board', 18)}</span><div class="ell"><b>${esc(f.name)}</b><span class="sub">工厂 · ${f.num} 位智能体</span></div><span class="grow"></span><span class="muted">↗</span></div>
+ <div class="bots">${Array.from({ length: f.num }, (_, j) => '<span>' + bot(k === 4 ? colorsByRole[j] : (j * 3 + k) % 11, 15) + '</span>').join('')}</div>
+ <div class="row info"><span class="mint">· ${activeCount(i)} 位工作中</span>${n ? '<span class="gold">· ' + n + ' 待审批</span>' : ''}</div>
+ <div class="bottomline"><div class="row muted">${bot((k + 7) % 11, 14)}<span class="ell">${esc(tasks.find((t) => !t.s)?.title || f.goal)}</span></div>${tasks.length} 个问题 · ${tasks.reduce((n, t) => n + t.prs.length, 0)} 个 PR</div>`,
+              i === current ? 'lit' : '',
+            )
+          })
+          .join('')
+        const refs = included
+          .map((i) => {
+            const [repo, desc] = resources[factories[i].lead]
+            return `<button data-resource="${factories[i].lead}" class="tile resource"><div class="row"><span class="square">${ghMark}</span><div class="ell"><b title="${repo}">${repo.replace('poteto/verification-skill-example', 'verification-skill')}</b><span class="sub">GitHub · 参考项目</span></div></div><div class="bottomline">· ${desc}</div></button>`
+          })
+          .join('')
+        const neck = '<div class="grid neck">' + '<i></i>'.repeat(factories.length) + '</div>'
+        return `<section class="map" style="--cols:${factories.length};min-width:${Math.max(1030, factories.length * 206)}px">
+ <div class="bar row"><b>工厂地图</b><span class="muted">${factories.length} 位主管 · ${total()} 位智能体 · ${factories.length} 座工厂 · 5 个 GitHub 仓库</span><div class="grow"></div>${act('approvals', nLabel(count), count ? 'btn amber' : 'btn green')}${act('build', icon('plus', 14) + '新建工厂')}</div>
+ <div class="summary"><div class="row stats"><div><strong>10,926</strong><small>10 月合并 PR</small></div><div><strong>13 倍</strong><small>约为 6 月的</small></div><div><strong>≈0.5%</strong><small>回滚率</small></div></div>
+ <button data-act="approvals" class="owner tile"><div class="row">${avatar(61)}<div><b>我的工作台</b><span class="sub">设定目标，最终审批</span></div></div><span class="${count ? 'gold' : 'mint'}">${count ? '· 有 ' + count + ' 个问题等你确认' : '✓ 暂无待审批问题'}</span></button>
+ <div class="chart">${[809, 1784, 4203, 5648, 10926].map((n, i) => `<div>${n.toLocaleString('en-US')}<i style="height:${n / 165}%"></i>${i + 6} 月</div>`).join('')}</div></div>
+ <div class="wires">${included
+   .slice(1, -1)
+   .map(
+     (i) =>
+       '<i style="left:' +
+       (i * 100) / (factories.length - 1) +
+       '%;height:' +
+       (i * 2 === factories.length - 1 ? '100%' : '58%') +
+       '"></i>',
+   )
+   .join(
+     '',
+   )}<b class="light" style="left:21%;color:#448eff"></b><b class="light" style="left:51%;color:#31b183"></b></div>
+ <div class="grid leads">${heads}</div>${neck}<div class="grid factories">${plants}</div>${neck}<div class="grid resources">${refs}</div>
+ <div class="row between footnote"><span>上方为参考图中的历史演示数字，不代表本机产出</span><span>选择工厂进入任务看板 ↗</span></div></section>`
+      }
+      function nLabel(n) {
+        return n ? '· ' + n + ' 待审批' : '✓ 审批已处理'
+      }
+      function card(t) {
+        const r = t.s === 2 ? 4 : t.s === 3 ? 6 : t.a + 2
+        return `<button class="card" data-task="${t.id}"><div class="title">${esc(t.title)}</div>
+ <div class="row by">${bot(colorsByRole[r], 15)}${roles[r]}<span class="mono">#${t.id}</span></div>
+ <div class="small ${t.blocked || t.s === 3 || t.failed ? 'gold' : t.final ? 'mint' : ''}">${esc(t.blocked || ['刚发现', agents[t.a] + ' 正在修复', agents[1 - t.a] + ' 复核 · ' + count(t) + '/' + t.checks.length, '等待你的确认', t.failed ? '已合并，复验失败' : t.final ? '✓ 已合并，复验通过' : '已合并，待复验'][t.s])}</div>
+ ${!t.blocked && [1, 2].includes(t.s) ? '<div class="meter"><div style="width:' + (t.s === 1 ? 28 : 55 + (count(t) * 35) / t.checks.length) + '%"></div></div>' : ''}</button>`
+      }
+      function monitor(i, tasks) {
+        const f = factories[current],
+          a = tasks.find((t) => t.s === 1 && !t.blocked) || tasks[0],
+          r = [1, 2, 0, 5][i]
+        const body = [
+          `<b>${tasks.filter((t) => t.s !== 4).length} 个开放问题</b>${tasks
+            .slice(0, 4)
+            .map(
+              (t) =>
+                '<div class="row"><div class="ell">' +
+                esc(t.title) +
+                '</div><span class="mint">' +
+                stages[t.s] +
+                '</span></div>',
+            )
+            .join('')}`,
+          `<div class="mono mint">$ pnpm lint<br>✓ 规则检查通过<br>$ pnpm test<br>→ ${esc((a?.title || '等待派发').slice(0, 11))}<br>▌</div>`,
+          `<div class="faux">目标 · ${esc(f.goal.slice(0, 34))}</div><div class="faux reply">收到，开始模拟</div>`,
+          `<small>本班次已合并</small><h2 class="mint">${tasks.filter((t) => t.s === 4).length} 个问题</h2>${tasks
+            .filter((t) => t.s === 4)
+            .slice(0, 2)
+            .map((t) => '<div class="row"><span class="ell">' + esc(t.title) + '</span>#' + t.id + '</div>')
+            .join('')}`,
+        ][i]
+        return `<button class="monitor" data-pc="${i}"><div class="wallpaper"><div class="screen"><div class="row" style="margin-bottom:7px"><span class="lights"><i></i><i></i><i></i></span><span class="muted ell">${['# 问题队列', '模拟终端', people[f.lead], '验收记录'][i]}</span></div>${body}</div></div><div class="row">${bot(colorsByRole[r])}${roles[r]}<span class="muted ell">${['整理反馈', '修复问题', '核对目标', '整理证据'][i]}</span></div></button>`
+      }
+      function night() {
+        const f = factories[current],
+          tasks = workspace(current),
+          n = approves(tasks)
+        return `<div class="night"><div class="row bar">${act('home', icon('back', 14) + '工厂地图')}<span class="square">${bot(f.lead, 20)}</span><h2 class="ell">${esc(f.name)}</h2><span class="muted">工厂 · ${f.num} 位智能体</span><div class="grow"></div><span>${people[f.lead]} 主管</span><span class="mint">· ${activeCount(current)} 位工作中</span>${act('approvals', '全部工厂 · ' + approves(items) + ' 待审批', approves(items) ? 'btn amber' : 'btn green')}${act('new', icon('plus', 14) + '新建 Issue', 'btn primary')}</div>
+ <div class="work"><div class="team"><div><h3>目标</h3><b class="text">${esc(f.goal)}</b></div><div><h3>记忆</h3>${rules.map((s) => '<div class="rule row">' + icon('ok', 13, '#93aa9f') + s + '</div>').join('')}</div>
+ <div><h3>当前成员</h3>${Array.from({ length: f.num }, (_, j) => `<button class="member" data-role="${j}"><span class="square">${bot(colorsByRole[j] ?? j, 19)}</span><div><b>${roles[j] || '协作员 ' + (j - 6)}</b><small class="${j === 6 && n ? 'gold' : ''}">${['分派任务', '读取问题列表', 'Codex · 编写修复', 'AGY · 编写修复', '复核验收结果', '保存证据', n ? '等待你的批准' : '暂无待审批'][j] || '协助核对'}</small></div></button>`).join('')}</div></div>
+ <div class="floor"><div class="board">${stages
+   .map((label, i) => {
+     const lane = tasks.filter((t) => t.s === i)
+     return `<section class="lane ${i === 3 && n ? 'need' : ''}"><div class="row lane-head">${label}<span class="count">${lane.length}</span></div>${lane.map(card).join('') || '<div class="blank">暂无任务</div>'}</section>`
+   })
+   .join(
+     '',
+   )}</div><div class="row">${icon('panel', 15)}<b>工作电脑</b><small>4 台模拟画面 · 点击查看</small></div><div class="pcs">${[0, 1, 2, 3].map((i) => monitor(i, tasks)).join('')}</div></div></div></div>`
+      }
+      function render() {
+        const visible = items.filter(
+          (t) => matches(t) && (view !== 3 || t.s === 3) && (view !== 2 || t.prs.length),
+        )
+        const nav = (v, ic, text) =>
+          `<button class="icon ${view === v ? 'active' : ''}" title="${text}" aria-label="${text}" data-view="${v}">${icon(ic, 18)}</button>`
+        $('rail').innerHTML =
+          nav(4, 'user', '当前工厂') +
+          nav(0, 'board', '工厂地图') +
+          nav(1, 'issue', '问题列表') +
+          nav(2, 'pr', '合并请求') +
+          nav(3, 'approve', '待我审批') +
+          '<div class="grow"></div><button class="icon" data-act="build" aria-label="新建工厂" title="新建工厂">' +
+          icon('plus', 19) +
+          '</button><button class="icon" data-act="help" title="使用说明" aria-label="使用说明">' +
+          icon('help', 19) +
+          '</button>' +
+          avatar(28)
+        $('status').innerHTML =
+          '<span>交互原型 · 模拟数据</span><span class="hide-sm">仅本地 SQLite 存储，未接入执行</span><div class="grow"></div><span class="mint">· ' +
+          factories.reduce((s, _, i) => s + activeCount(i), 0) +
+          ' 位工作中</span><span class="gold">' +
+          nLabel(approves(items)) +
+          '</span>'
+        $('content').innerHTML =
+          view === 0
+            ? mapView()
+            : view === 4
+              ? night()
+              : `<div class="listpage"><div class="row bar">${act('home', icon('back', 14) + '工厂地图')}<h2>${menus[view]}</h2><div class="grow"></div>${act('new', icon('plus', 14) + '新建 Issue', 'btn primary')}</div>
+ <div class="row filters">${drop('byRepo', '全部仓库', repos, repo, icon('box', 15))}${drop('byAgent', '执行器', agents, agent, icon('user', 15))}${drop('byLevel', '优先级', levels, level, icon('flag', 15))}${act('clear', '清除筛选', 'link')}</div>${table(visible)}</div>`
+      }
+
+      const val = (id) => $(id)?.value.trim() || ''
+      const field = (name, control) => `<label class="field">${name}${control}</label>`
+      const input = (id, hint = '', value = '', limit = 120) =>
+        `<input id="${id}" maxlength="${limit}" placeholder="${esc(hint)}" value="${esc(value)}">`
+      const area = (id, hint, rows = 3) =>
+        `<textarea id="${id}" rows="${rows}" placeholder="${esc(hint)}" maxlength="2500"></textarea>`
+      const select = (id, names, index) => `<select id="${id}">${options(names.map(esc), index)}</select>`
+      const primary = (key, label) => act(key, label, 'btn primary')
+      const cancel = act('close', '取消')
+      function show(title, body, actions = '', cls = '') {
+        modal.className = cls
+        modal.innerHTML = `<div class="dhead row"><span id="mTitle" class="row">${title}</span><div class="grow"></div><button class="icon" data-act="close" aria-label="关闭">${icon('x', 18)}</button></div><div class="inside">${body}</div><div id="feedback" role="alert" hidden></div>${actions ? '<div class="actions row">' + actions + '</div>' : ''}`
+        if (!modal.open) modal.showModal()
+        $('toast').hidden = true
+        if (cls !== 'side') modal.querySelector('input:not([type=checkbox]),textarea')?.focus()
+      }
+      function wizard(goal = '', ready = false) {
+        const prompt = `<div class="command row">${ready ? '<b>/poteto-mode</b>' : ''}${input('goal', '用一句话描述你想达成的目标', goal, 90)}${primary('preview', '<span aria-label="生成配置">↑</span>')}</div>`
+        if (!ready)
+          return show(
+            bot(4, 24) + '这座工厂要做什么？',
+            prompt + '<div>' + act('preset', '试试「睡前分派问题，早上只看验证结果」', 'link') + '</div>',
+            '',
+            'build',
+          )
+        const cards = [
+          ['issue', '目标', esc(goal)],
+          [
+            'user',
+            '角色',
+            '<div class="row">' + colorsByRole.map((i) => bot(i, 15)).join('') + '</div>7 位智能体，各司其职',
+          ],
+          ['git', '工作流', '发现 → 修复 → 验证 → 审批 → 合并'],
+          ['check', '验收', '逐项检查，交由另一执行器复核'],
+          ['approve', '限制', '仅模拟，不推送、不自动合并'],
+          ['db', '记忆', '将任务与复核记录保存在本机 SQLite'],
+        ]
+        show(
+          bot(4, 24) + '搭建你的软件工厂',
+          prompt +
+            `<div class="steps">${cards.map(([ic, label, desc], i) => `<div class="step" style="animation-delay:${i * 0.065}s"><div class="row muted">${icon(ic)}${label}<span class="grow"></span>${icon('ok', 15, '#94dcbb')}</div><p class="text">${desc}</p></div>`).join('')}</div>` +
+            field('工厂名称', input('factoryName', '请输入名称', '新工厂 ' + (factories.length + 1), 25)),
+          '<small class="grow">本地模板预览 · 未调用模型</small>' +
+            act('prev', '上一步') +
+            primary('launch', '启动模拟工厂'),
+          'build',
+        )
+      }
+      function newTask() {
+        show(
+          icon('issue', 19) + '新建 Issue',
+          field('标题', input('subject', '描述一个问题或需求')) +
+            '<div class="fields">' +
+            field(
+              '所属工厂',
+              select(
+                'plant',
+                factories.map((f) => f.name),
+                current,
+              ),
+            ) +
+            field('目标仓库', select('project', repos, Math.max(repo, 0))) +
+            field('开发执行器', select('dev', agents, Math.max(agent, 0))) +
+            field('优先级', select('prio', levels, level < 0 ? 1 : level)) +
+            '</div>' +
+            field('问题描述', area('body', '复现步骤、实际表现和预期结果', 2)) +
+            field('验收条件 · 每行一条', area('checks', '复现问题已消失\n原有功能回归通过')) +
+            '<div class="note">仅登记为本地模拟 Issue，不会写入 GitHub。</div>',
+          cancel + primary('create', '创建 Issue'),
+        )
+      }
+      function draft(
+        id,
+        title,
+        factory,
+        r = 0,
+        p = 1,
+        a = 0,
+        body = '',
+        checks = ['复现问题已解决', '相关回归通过'],
+      ) {
+        return {
+          id,
+          title,
+          factory,
+          r,
+          p,
+          a,
+          body,
+          checks,
+          s: 0,
+          done: checks.map(() => false),
+          prs: [],
+          blocked: '',
+          proof: '',
+          review: '',
+          final: false,
+          log: [{ at: time(), label: '创建本地 Issue', text: codes[r] }],
+        }
+      }
+      function openTask(id) {
+        const t = items.find((x) => x.id === id)
+        if (!t) return
+        active = id
+        const rows = t.prs
+          .map(
+            (x) =>
+              `<div class="record"><div class="row">${icon('pr', 15, '#9fdbc1')}<b>${codes[x.r]} #${x.n}</b><span class="grow"></span><small>${t.s === 4 ? '已合并' : '模拟 PR'}</small></div><small>desk/issue-${id} → main</small></div>`,
+          )
+          .join('')
+        const criteria = t.checks
+          .map(
+            (c, i) =>
+              `<label class="criterion"><input type="checkbox" class="accept" ${t.done[i] ? 'checked' : ''} ${t.s === 2 ? '' : 'disabled'}><span class="text">${esc(c)}</span></label>`,
+          )
+          .join('')
+        let extra = '',
+          buttons = ''
+        if (t.s === 0) {
+          extra =
+            field('模拟派发给', select('dev', agents, t.a)) +
+            '<div class="note">你确认后，卡片将移入修复中。不会创建真实工作树。</div>'
+          buttons = primary('assign', icon('play', 15) + '模拟派发')
+        } else if (t.s === 1) {
+          extra = t.blocked
+            ? '<div class="note warn text">' + esc(t.blocked) + '。需要先模拟解决阻塞并重新检查。</div>'
+            : field('开发验证证据', area('proof', '写下检查方法、结果与证据位置'))
+          buttons = t.blocked
+            ? primary('retry', '模拟解除阻塞')
+            : act('linkPR', '关联 PR') + act('block', '模拟工具被拒') + primary('verify', '提交验证')
+        } else if (t.s === 2) {
+          extra =
+            field(agents[1 - t.a] + ' · 独立复核记录', area('verdict', '记录复验结果，或退回的原因')) +
+            (t.proof ? '' : field('补充开发验证证据', area('proof', '填写测试结果与证据位置', 2)))
+          buttons = act('reject', '退回修复') + primary('pass', '模拟复核通过')
+        } else if (t.s === 3) {
+          extra =
+            field('审批意见', area('verdict', '退回时请填写原因', 2)) +
+            '<div class="note warn">仅更新本地演示状态。合并后仍需在主分支复验。</div>'
+          buttons = act('reject', '退回修复') + primary('merge', '批准并模拟合并')
+        } else if (!t.final) {
+          extra = field('合并后复验', area('retest', '记录目标提交和复验结果', 2))
+          buttons = act('failed', '记录复验失败', 'btn amber') + primary('finish', '模拟复验通过')
+        } else buttons = primary('close', '完成')
+        show(
+          `<span class="muted">Issue #${id}</span>${stage(t.s)}${stages[t.s]}`,
+          `<h2 class="text">${esc(t.title)}</h2><div class="row wrap">${repoTag(t.r)}<span class="tag">${priority(t.p)}${levels[t.p]}</span><span class="tag ell">${esc(factories[t.factory].name)}</span>${t.s === 4 ? '<span class="tag ' + (t.final ? 'ok' : 'hold') + '">' + (t.failed ? '复验失败' : t.final ? '复验通过' : '待复验') + '</span>' : ''}</div>
+ ${t.body ? '<p class="text">' + esc(t.body) + '</p>' : ''}
+ <div class="fields meta">${['开发', '独立复核'].map((label, i) => '<div><small>' + label + '</small><div class="row">' + logo(t.a ^ i) + agents[t.a ^ i] + ' · 模拟</div></div>').join('')}</div>
+ <div><h3>关联 PR</h3>${rows || '<small>尚未关联，提交验证前需关联 PR。</small>'}</div><div><h3>验收条件</h3>${criteria}</div>
+ ${t.proof ? '<div><h3>开发验证证据</h3><p class="text">' + esc(t.proof) + '</p></div>' : ''}
+ ${t.review ? '<div><h3>独立复核</h3><p class="text">' + esc(t.review) + '</p></div>' : ''}
+ ${extra}<div><h3>活动记录</h3>${t.log.map((l) => `<div class="log"><b>${esc(l.label)}</b><small>${esc(l.at)}</small><p class="text">${esc(l.text)}</p></div>`).join('')}</div>`,
+          act('locate', icon('board', 15) + '看板', 'link') + '<div class="grow"></div>' + buttons,
+          'side',
+        )
+      }
+      let proofDraft = ''
+      function update(action) {
+        const t = structuredClone(items.find((x) => x.id === active))
+        const log = (label, text = '') => t.log.unshift({ at: time(), label, text })
+        const reason = val('verdict')
+        switch (action) {
+          case 'assign':
+            t.a = +$('dev').value
+            t.s = 1
+            log(agents[t.a] + ' 接手修复', '模拟工作树 desk/issue-' + t.id)
+            break
+          case 'linkPR':
+            proofDraft = val('proof')
+            return show(
+              icon('pr', 18) + '关联模拟 PR',
+              field('仓库', select('project', repos, t.r)) +
+                field('PR 编号', input('number', '输入正整数', nextId(), 8)) +
+                '<div class="note">目标分支 main · 同一问题可跨仓关联，每仓一条 PR。</div>',
+              act('back', '返回') + primary('attach', '确认关联'),
+            )
+          case 'attach': {
+            const r = +$('project').value,
+              n = Number(val('number'))
+            if (!Number.isInteger(n) || n <= 0 || !/^\d+$/.test(val('number'))) return error('请输入有效 PR 编号')
+            if (t.prs.some((x) => x.r === r)) return error('该仓库已关联 PR')
+            if (items.some((x) => (x.r === r && x.id === n) || x.prs.some((y) => y.r === r && y.n === n)))
+              return error('该编号已被使用')
+            t.prs.push({ r, n })
+            log('关联 PR #' + n, codes[r] + ' → main')
+            break
+          }
+          case 'block':
+            t.blocked = '工具被拒，退出码 0'
+            log('工具未完成操作', t.blocked)
+            break
+          case 'retry':
+            t.blocked = ''
+            log('解除阻塞', '上次失败记录保留，需重新验证')
+            break
+          case 'verify':
+            if (t.blocked || !t.prs.some((x) => x.r === t.r)) return error('请先解除阻塞并关联目标仓库的 PR')
+            if (!val('proof')) return error('缺少验证证据，不能提交验证')
+            t.proof = val('proof')
+            t.s = 2
+            log('交给 ' + agents[1 - t.a] + ' 复核', t.proof)
+            break
+          case 'reject':
+            if (!reason) return error('请填写退回原因')
+            t.done = t.checks.map(() => false)
+            t.review = ''
+            t.proof = ''
+            t.s = 1
+            log('退回修复，原验证失效', reason)
+            break
+          case 'pass':
+            t.done = Array.from(modal.querySelectorAll('.accept'), (i) => i.checked)
+            t.proof = t.proof || val('proof')
+            if (!t.done.every(Boolean) || !reason || !t.proof || !t.prs.length)
+              return error('请核对全部验收条件并填写证据和独立复核记录')
+            t.review = reason
+            t.s = 3
+            log(agents[1 - t.a] + ' 复核通过', reason)
+            break
+          case 'merge':
+            if (!t.proof || !t.review || !t.prs.length || !t.done.every(Boolean) || t.blocked)
+              return error('验证材料不完整')
+            t.s = 4
+            log('已批准并模拟合并到 main', reason || '等待主分支复验')
+            break
+          case 'failed':
+          case 'finish':
+            if (!val('retest')) return error('请填写复验结果')
+            t.failed = action === 'failed'
+            t.final = !t.failed
+            log(t.failed ? '模拟复验失败' : '模拟复验通过', val('retest'))
+            break
+          default:
+            return
+        }
+        save(
+          items.map((x) => (x.id === t.id ? t : x)),
+          '',
+          t.id,
+        ).then(() => {
+          if (action === 'attach' && $('proof')) $('proof').value = proofDraft
+        })
+      }
+      function go(v) {
+        repo = agent = level = -1
+        search.value = ''
+        view = v
+        modal.close()
+        render()
+        $('content').scrollTo(0, 0)
+      }
+      function info(title, text) {
+        show(title, '<p class="text">' + esc(text) + '</p>', primary('close', '知道了'))
+      }
+      const nextId = () => 1 + Math.max(0, ...items.flatMap((t) => [t.id, ...t.prs.map((x) => x.n)]))
+      function handle(a) {
+        switch (a) {
+          case 'close':
+            return modal.close()
+          case 'all':
+            return go(1)
+          case 'home':
+            return go(0)
+          case 'approvals':
+            return go(3)
+          case 'locate':
+            current = items.find((x) => x.id === active).factory
+            return go(4)
+          case 'back':
+            openTask(active)
+            $('proof').value = proofDraft
+            return
+          case 'clear':
+            return go(view)
+          case 'github':
+            return info(
+              ghMark + 'GitHub 未连接',
+              '当前为本地交互原型。问题、PR、审批与统计均为演示。正式版将以 GitHub 为数据源。此处不收集访问令牌。\n\n模拟仓库\n' +
+                codes.join(' · '),
+            )
+          case 'help':
+            return show(
+              '关于软件工厂',
+              '<p>在地图选择工厂，或输入一句目标搭建新工厂。进入看板后点击问题卡片，模拟派发、关联 PR、复核、退回和审批。使用 Ctrl K 搜索。</p><div class="note">本地 SQLite 保存模拟记录。画面、统计、工作电脑和角色均为演示，没有连接 GitHub、Codex 或 AGY。关闭运行窗口即可停止服务。</div>',
+              act('reset', '重置演示数据') + primary('close', '知道了'),
+            )
+          case 'reset':
+            return show(
+              '确认重置演示？',
+              '<p>这将替换本机原型中的全部工厂、Issue 和审批记录，无法撤销。</p>',
+              cancel + primary('confirmReset', '确认重置'),
+            )
+          case 'confirmReset':
+            current = 4
+            view = 0
+            search.value = ''
+            return seed()
+          case 'new':
+            return newTask()
+          case 'create': {
+            const title = val('subject'),
+              checks = val('checks')
+                .split('\n')
+                .map((x) => x.trim())
+                .filter(Boolean)
+            if (!title || !checks.length) return error('请填写标题和至少一条验收条件')
+            const t = draft(
+              nextId(),
+              title,
+              +val('plant'),
+              +val('project'),
+              +val('prio'),
+              +val('dev'),
+              val('body'),
+              checks,
+            )
+            return save([t, ...items], '', t.id, factories, t.factory)
+          }
+          case 'build':
+            return wizard()
+          case 'preset':
+            return wizard('睡前分派问题，早上只看验证结果', true)
+          case 'preview':
+            if (!val('goal')) return error('请先描述目标')
+            return wizard(val('goal'), true)
+          case 'prev':
+            return wizard(val('goal'))
+          case 'launch': {
+            const goal = val('goal'),
+              name = val('factoryName')
+            if (!goal || !name || factories.some((f) => f.name === name))
+              return error('请输入目标和不重复的工厂名称')
+            const index = factories.length
+            return save(
+              [draft(nextId(), goal, index), ...items],
+              '模拟工厂已创建',
+              null,
+              [...factories, { goal, name, num: 7, lead: 4 }],
+              index,
+            )
+          }
+          default:
+            return update(a)
+        }
+      }
+      document.addEventListener('click', (e) => {
+        if (busy) return
+        const b = e.target.closest('button')
+        if (!b) return
+        const d = b.dataset
+        if (d.act) return handle(d.act)
+        if (d.view !== undefined) return go(+d.view)
+        if (d.factory !== undefined) {
+          current = +d.factory
+          return go(4)
+        }
+        if (d.task) return openTask(+d.task)
+        if (d.resource !== undefined) {
+          const [repo, desc] = resources[d.resource]
+          return show(
+            ghMark + esc(repo),
+            '<p>' +
+              desc +
+              '。此项目仅供参考，并未在本机安装或启用。</p><p class="text">https://github.com/' +
+              repo +
+              '</p>',
+            act('close', '关闭') +
+              '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://github.com/' +
+              repo +
+              '">查看公开仓库 ↗</a>',
+          )
+        }
+        if (d.role !== undefined) {
+          const i = +d.role
+          return info(
+            bot(colorsByRole[i] ?? i, 21) + (roles[i] || '协作员'),
+            [
+              '只协调任务与交接，不修改代码。',
+              '整理 Issue 的复现步骤和优先级。',
+              '由 Codex 模拟开发，AGY 独立复核。',
+              '由 AGY 模拟开发，Codex 独立复核。',
+              '按验收条件验证用户操作和反例。',
+              '保存验证材料和复核记录。',
+              '证据不齐时阻止合并，交由你决定。',
+            ][i] || '协助独立核对测试材料。',
+          )
+        }
+        if (d.pc !== undefined) {
+          const i = +d.pc
+          show(
+            '工作电脑 · 模拟画面',
+            b.querySelector('.wallpaper').outerHTML +
+              '<div class="note">这是一张随看板更新的模拟画面，不是实时桌面。</div>',
+            act('close', '关闭') + primary(i === 3 ? 'approvals' : 'all', i === 3 ? '查看待审批' : '查看问题列表'),
+          )
+        }
+      })
+      document.addEventListener('change', (e) => {
+        const n = +e.target.value
+        if (e.target.id === 'byAgent') agent = n
+        else if (e.target.id === 'byRepo') repo = n
+        else if (e.target.id === 'byLevel') level = n
+        else return
+        render()
+      })
+      document.addEventListener('keydown', (e) => {
+        if (modal.open && e.target.id === 'goal' && e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault()
+          handle('preview')
+        }
+        if (modal.open) return
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault()
+          search.focus()
+          search.select()
+        }
+        if (e.key === 'Escape' && search.value) {
+          search.value = ''
+          render()
+        }
+      })
+      search.oninput = () => {
+        if (view === 0 || view === 4) view = 1
+        render()
+      }
+      $('avatar').innerHTML = avatar(42)
+      $('gh').innerHTML = ghMark + 'GitHub <span>未连接</span>'
+      $('mag').innerHTML = icon('search')
+      start()
+    </script>
+  </body>
+</html>
